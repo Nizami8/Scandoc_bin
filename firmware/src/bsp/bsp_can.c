@@ -2,6 +2,7 @@
 
 #include <string.h>
 
+#include "bsp/board_sigma_v2_s204.h"
 #include "bsp/stm32f105_regs.h"
 
 typedef struct {
@@ -44,17 +45,19 @@ static void bind(void)
     }
     memset(s_dev, 0, sizeof(s_dev));
 
+    /* Пины — из board_sigma_v2_s204.h (единая редактируемая таблица),
+     * TODO(schematic) на обеих группах, см. комментарий там же. */
     s_dev[BSP_CAN1].can = CAN1;
-    s_dev[BSP_CAN1].port = GPIOA;
-    s_dev[BSP_CAN1].rx_pin = 11u;
-    s_dev[BSP_CAN1].tx_pin = 12u;
+    s_dev[BSP_CAN1].port = BOARD_CAN1_RX_PORT; /* RX/TX на одном порту (PB) */
+    s_dev[BSP_CAN1].rx_pin = BOARD_CAN1_RX_PIN;
+    s_dev[BSP_CAN1].tx_pin = BOARD_CAN1_TX_PIN;
     s_dev[BSP_CAN1].filter_bank_first = 0u;
     s_dev[BSP_CAN1].filter_bank_count = 14u;
 
     s_dev[BSP_CAN2].can = CAN2;
-    s_dev[BSP_CAN2].port = GPIOB;
-    s_dev[BSP_CAN2].rx_pin = 5u;
-    s_dev[BSP_CAN2].tx_pin = 6u;
+    s_dev[BSP_CAN2].port = BOARD_CAN2_RX_PORT;
+    s_dev[BSP_CAN2].rx_pin = BOARD_CAN2_RX_PIN;
+    s_dev[BSP_CAN2].tx_pin = BOARD_CAN2_TX_PIN;
     s_dev[BSP_CAN2].filter_bank_first = 14u;
     s_dev[BSP_CAN2].filter_bank_count = 14u;
 
@@ -102,10 +105,15 @@ static int hw_init(void *user, const can_raw_baud_entry_t *timing, bool loopback
     bsp_can_dev_t *d = (bsp_can_dev_t *)user;
 
     RCC->APB1ENR |= RCC_APB1ENR_CAN1EN; /* CAN2 всегда требует тактирование CAN1 (общая SRAM фильтров) */
-    if (d->can == CAN2) {
+    RCC->APB2ENR |= RCC_APB2ENR_AFIOEN;
+    if (d->can == CAN1) {
+        /* USB OTG_FS на этой плате занимает PA11/PA12 — переносим CAN1 на
+         * PB8/PB9 через AFIO (см. board_sigma_v2_s204.h, TODO(schematic)). */
+        AFIO->MAPR = (AFIO->MAPR & ~AFIO_MAPR_CAN1_REMAP_MASK) | BOARD_CAN1_REMAP;
+    } else {
         RCC->APB1ENR |= RCC_APB1ENR_CAN2EN;
-        RCC->APB2ENR |= RCC_APB2ENR_AFIOEN;
-        AFIO->MAPR |= AFIO_MAPR_CAN2_REMAP; /* CAN2 -> PB5/PB6 вместо занятых PB12/PB13 */
+        /* CAN2 — конфигурация AFIO по умолчанию (без ремапа): PB12/PB13. */
+        AFIO->MAPR &= ~AFIO_MAPR_CAN2_REMAP;
     }
 
     gpio_set(d->port, d->rx_pin, GPIO_MODE_INPUT | GPIO_CNF_IN_FLOATING);

@@ -42,7 +42,13 @@
 
 - единственный consumer SPSC-кольца `logger_t`;
 - `logger_drain()` до 16 записей за итерацию;
-- доступ к producer сериализован мьютексом `logger_mutex`.
+- доступ к producer сериализован мьютексом `logger_mutex`;
+- стоки: USB (`task_usb_logger_sink`, всегда) + SPI NOR MX25L3233F
+  (`task_logger_flash_sink` → `storage/flash_log_ring.c`, включается в
+  `main.c` только при успешной проверке JEDEC ID флеш-чипа при старте).
+  UART-мост поддерживается драйвером логгера, но на плате Sigma V2 S204
+  не подключён (ESP8266 в архитектуре этой платы нет, см.
+  `bsp/board_sigma_v2_s204.h`).
 
 ## analyzer
 

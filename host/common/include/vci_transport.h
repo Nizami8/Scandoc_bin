@@ -3,8 +3,12 @@
  *
  * Две реализации:
  *   * serial  -- Windows: CreateFile("\\\\.\\COMn") + overlapped I/O;
- *                POSIX:   open("/dev/ttyACMn") + termios raw.
- *   * tcp     -- вариант с мостом Wi-Fi/ESP8266: host:port.
+ *                POSIX:   open("/dev/ttyACMn") + termios raw. Штатный канал
+ *                для платы StarLine Sigma V2 S204 (USB CDC) --
+ *                см. docs/boards/starline_sigma_v2_s204.md.
+ *   * tcp     -- универсальный вариант через произвольный Wi-Fi/TCP мост
+ *                (host:port); не специфичен для конкретного устройства-
+ *                моста и не является частью архитектуры Sigma V2 S204.
  *
  * Семантика чтения: "прочитать сколько есть, но не больше max, ждать
  * не дольше timeout_ms". Возврат 0 прочитанных байт при истёкшем

@@ -5,7 +5,12 @@
 ;   VCI_TIMEOUT_MS, VCI_INI.
 
 [transport]
-; "serial" -- USB CDC / переходник на STM32; "tcp" -- через Wi-Fi мост ESP8266.
+; "serial" -- USB CDC на STM32 (штатный канал для платы StarLine Sigma V2
+; S204, см. docs/boards/starline_sigma_v2_s204.md -- ESP8266 в архитектуру
+; этой платы не входит); "tcp" -- универсальный вариант через произвольный
+; Wi-Fi/TCP мост (например, отдельный сторонний ESP8266-мост из
+; docs/analysis/, если он используется как внешний удлинитель порта, а не
+; как часть устройства).
 type = serial
 port = /dev/ttyACM0
 ; Windows: port = COM5

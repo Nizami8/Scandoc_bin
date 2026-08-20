@@ -8,6 +8,7 @@ extern void test_filters_register(void);
 extern void test_logger_register(void);
 extern void test_analyzer_register(void);
 extern void test_kline_timing_register(void);
+extern void test_storage_register(void);
 
 int main(void)
 {
@@ -18,6 +19,7 @@ int main(void)
     test_logger_register();
     test_analyzer_register();
     test_kline_timing_register();
+    test_storage_register();
 
     printf("\n%d tests, %d failures\n", test_harness_count(), test_harness_failures());
     return test_harness_failures() != 0 ? 1 : 0;

@@ -40,6 +40,15 @@ set(VCI_LOG_SOURCES
     ${VCI_SRC}/log/logger.c
 )
 
+# Хранилище (SPI NOR MX25L3233F на плате StarLine Sigma V2 S204) — сама
+# логика драйвера и кольцевого лог-стока аппаратно-независима (обмен байтами
+# идёт через mx25l3233f_ops_t), поэтому собирается и в хостовые юнит-тесты;
+# ARM-регистровый драйвер SPI (bsp/bsp_spi.c) — отдельно, только в прошивку.
+set(VCI_STORAGE_SOURCES
+    ${VCI_SRC}/storage/mx25l3233f.c
+    ${VCI_SRC}/storage/flash_log_ring.c
+)
+
 set(VCI_OS_BAREMETAL_SOURCES
     ${VCI_SRC}/os/os_baremetal.c
 )
@@ -59,6 +68,7 @@ if(VCI_HOST_TESTS)
         ${VCI_FIRMWARE_ROOT}/tests/test_logger.c
         ${VCI_FIRMWARE_ROOT}/tests/test_analyzer.c
         ${VCI_FIRMWARE_ROOT}/tests/test_kline_timing.c
+        ${VCI_FIRMWARE_ROOT}/tests/test_storage.c
         ${VCI_FIRMWARE_ROOT}/tests/host_time.c
         ${VCI_SRC}/os/os_ctx_posix.c
     )
@@ -68,6 +78,7 @@ if(VCI_HOST_TESTS)
         ${VCI_PROTO_SOURCES}
         ${VCI_DIAG_SOURCES}
         ${VCI_LOG_SOURCES}
+        ${VCI_STORAGE_SOURCES}
         ${VCI_OS_BAREMETAL_SOURCES}
         ${VCI_TEST_SOURCES}
     )
@@ -92,11 +103,13 @@ set(VCI_ARM_SOURCES
     ${VCI_PROTO_SOURCES}
     ${VCI_DIAG_SOURCES}
     ${VCI_LOG_SOURCES}
+    ${VCI_STORAGE_SOURCES}
     ${VCI_OS_BAREMETAL_SOURCES}
     ${VCI_SRC}/os/os_ctx_arm.c
     ${VCI_SRC}/bsp/bsp.c
     ${VCI_SRC}/bsp/bsp_adc.c
     ${VCI_SRC}/bsp/bsp_can.c
+    ${VCI_SRC}/bsp/bsp_spi.c
     ${VCI_SRC}/bsp/bsp_uart.c
     ${VCI_SRC}/bsp/bsp_usb.c
     ${VCI_SRC}/bsp/bsp_timer.c
@@ -137,6 +150,7 @@ if(VCI_ARM_BUILD AND VCI_ARM_GCC AND CMAKE_CROSSCOMPILING)
         VCI_MAX_CHANNELS=2
         OS_ARENA_BYTES=16384
         VCI_LOG_RING_BYTES=4096
+        VCI_BOARD_SIGMA_V2_S204=1
     )
     target_compile_options(vci_firmware.elf PRIVATE
         -mcpu=${VCI_ARM_CPU}

@@ -4,8 +4,8 @@
  *
  * Не претендует на полноту CMSIS-заголовка производителя: заведены только
  * периферийные блоки и биты, которые реально используются в драйверах bsp —
- * RCC, GPIO, AFIO, минимальный NVIC/SCB, DMA1/2, USART1/2/3, CAN1/CAN2
- * (bxCAN), TIM1..TIM4, ADC1/2, IWDG, USB OTG_FS (device core).
+ * RCC, GPIO, AFIO, минимальный NVIC/SCB, DMA1/2, USART1/2/3, SPI1/2,
+ * CAN1/CAN2 (bxCAN), TIM1..TIM4, ADC1/2, IWDG, USB OTG_FS (device core).
  *
  * Стиль — как в CMSIS: struct с volatile полями + define на базовый адрес,
  * приведённый к указателю на struct. Адреса и раскладка регистров взяты из
@@ -195,6 +195,8 @@ typedef struct {
 #define RCC_APB1ENR_TIM4EN (1u << 2)
 #define RCC_APB1ENR_USART2EN (1u << 17)
 #define RCC_APB1ENR_USART3EN (1u << 18)
+#define RCC_APB1ENR_SPI2EN (1u << 14)
+#define RCC_APB1ENR_SPI3EN (1u << 15)
 #define RCC_APB1ENR_CAN1EN (1u << 25)
 #define RCC_APB1ENR_CAN2EN (1u << 26)
 #define RCC_APB1ENR_PWREN (1u << 28)
@@ -208,6 +210,7 @@ typedef struct {
 #define RCC_APB2ENR_ADC1EN (1u << 9)
 #define RCC_APB2ENR_ADC2EN (1u << 10)
 #define RCC_APB2ENR_TIM1EN (1u << 11)
+#define RCC_APB2ENR_SPI1EN (1u << 12)
 #define RCC_APB2ENR_USART1EN (1u << 14)
 
 #define RCC_AHBENR_DMA1EN (1u << 0)
@@ -254,9 +257,19 @@ typedef struct {
 } AFIO_TypeDef;
 #define AFIO ((AFIO_TypeDef *)0x40010000u)
 
+/* CAN1_REMAP[1:0] — биты 14:13 AFIO_MAPR (RM0008, §9.3.3/9.4.2, таблица 34):
+ * 00 = RX/TX на PA11/PA12 (по умолчанию, но конфликтует с USB OTG_FS на этой
+ * плате), 10 = RX/TX на PB8/PB9, 11 = PD0/PD1 (недоступно в 36-выводных
+ * корпусах). Sigma V2 S204 использует USB на PA11/PA12, поэтому CAN1
+ * переносим на PB8/PB9 — см. board_sigma_v2_s204.h. */
+#define AFIO_MAPR_CAN1_REMAP_MASK (0x3u << 13)
+#define AFIO_MAPR_CAN1_REMAP_PA11_PA12 (0x0u << 13)
+#define AFIO_MAPR_CAN1_REMAP_PB8_PB9 (0x2u << 13)
+#define AFIO_MAPR_CAN1_REMAP_PD0_PD1 (0x3u << 13)
 #define AFIO_MAPR_CAN2_REMAP (1u << 22)
 #define AFIO_MAPR_USART2_REMAP (1u << 3)
 #define AFIO_MAPR_USART3_REMAP_PARTIAL (0x1u << 4)
+#define AFIO_MAPR_SWJ_CFG_MASK (0x7u << 24)
 
 /* --------------------------------------------------------------------------
  * DMA1/DMA2 (общий формат канала, DMA1 — 7 каналов, DMA2 — 5 каналов).
@@ -310,6 +323,45 @@ typedef struct {
 #define USART_CR1_RXNEIE (1u << 5)
 #define USART_CR1_TE (1u << 3)
 #define USART_CR1_RE (1u << 2)
+
+/* --------------------------------------------------------------------------
+ * SPI1/SPI2 — используется для MX25L3233F (внешняя SPI NOR flash, лог/
+ * хранилище прошивки). Заведены только регистры, нужные для полудуплексного
+ * байтового обмена в режиме master + software CS (bsp/bsp_spi.c) — DMA и
+ * I2S-режим этой периферии в проекте не используются.
+ * ------------------------------------------------------------------------ */
+typedef struct {
+    __IO uint32_t CR1;
+    __IO uint32_t CR2;
+    __IO uint32_t SR;
+    __IO uint32_t DR;
+    __IO uint32_t CRCPR;
+    __IO uint32_t RXCRCR;
+    __IO uint32_t TXCRCR;
+    __IO uint32_t I2SCFGR;
+    __IO uint32_t I2SPR;
+} SPI_TypeDef;
+
+#define SPI1 ((SPI_TypeDef *)0x40013000u)
+#define SPI2 ((SPI_TypeDef *)0x40003800u)
+
+#define SPI_CR1_BIDIMODE (1u << 15)
+#define SPI_CR1_CRCEN (1u << 13)
+#define SPI_CR1_DFF (1u << 11) /* 0 = 8 бит, 1 = 16 бит кадр данных */
+#define SPI_CR1_SSM (1u << 9)  /* программный контроль NSS (мы держим CS на GPIO) */
+#define SPI_CR1_SSI (1u << 8)
+#define SPI_CR1_LSBFIRST (1u << 7)
+#define SPI_CR1_SPE (1u << 6)
+#define SPI_CR1_BR_SHIFT 3u /* BR[2:0]: делитель fPCLK — 000=/2 ... 111=/256 */
+#define SPI_CR1_MSTR (1u << 2)
+#define SPI_CR1_CPOL (1u << 1)
+#define SPI_CR1_CPHA (1u << 0)
+
+#define SPI_SR_BSY (1u << 7)
+#define SPI_SR_OVR (1u << 6)
+#define SPI_SR_MODF (1u << 5)
+#define SPI_SR_TXE (1u << 1)
+#define SPI_SR_RXNE (1u << 0)
 
 /* --------------------------------------------------------------------------
  * bxCAN (CAN1/CAN2) — базовые регистры + мейлбоксы + фильтры.

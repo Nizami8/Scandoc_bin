@@ -1,9 +1,16 @@
-# Прошивка VCI (STM32F105RCT6)
+# Прошивка VCI (STM32F105RCT6, плата StarLine Sigma V2 S204)
 
-Прошивка реализует **устройственную сторону** J2534-адаптера: транспорт
-VCI-Link v1 по USB CDC, диспетчер команд J2534, протокольные стеки
-(CAN/ISO-TP, K-line, J1850 — частично), бинарный журнал и анализатор
-параметров связи.
+Прошивка реализует **устройственную сторону** J2534-адаптера для платы,
+на которой реально распаян STM32F105RCT6 — модуля **StarLine Sigma V2
+S204** (STM32F105RCT6 + MX25L3233F SPI NOR flash + TJA1048T dual-CAN
+трансивер, см.
+[../boards/starline_sigma_v2_s204.md](../boards/starline_sigma_v2_s204.md)):
+транспорт VCI-Link v1 по **USB CDC** (основной канал хоста), диспетчер
+команд J2534, протокольные стеки (CAN1/CAN2/ISO-TP, K-line, J1850 —
+частично), бинарный журнал (USB + SPI NOR) и анализатор параметров связи.
+
+> ESP8266 в архитектуре этой платы не участвует — см. `bsp/board_sigma_v2_s204.h`.
+> Дампы ESP8266 в корне репозитория — отдельный, несвязанный артефакт.
 
 ## Состав каталога `firmware/`
 
@@ -13,8 +20,9 @@ VCI-Link v1 по USB CDC, диспетчер команд J2534, протоко�
 | `src/os/` | Абстракция RTOS (baremetal по умолчанию, опционально FreeRTOS) |
 | `src/proto/` | CAN, ISO-TP, K-line, фильтры, периодика, каналы |
 | `src/diag/` | Анализатор, Vbatt, watchdog, fault dump |
-| `src/log/` | Бинарный журнал устройства |
-| `src/bsp/` | STM32F105: тактирование, USB, CAN, UART, ADC, таймеры |
+| `src/log/` | Бинарный журнал устройства (SPSC-кольцо + стоки) |
+| `src/storage/` | Драйвер MX25L3233F (SPI NOR) и кольцевой лог-сток во flash — аппаратно-независимы, покрыты хостовыми тестами |
+| `src/bsp/` | STM32F105: тактирование, USB, CAN, UART, SPI, ADC, таймеры, `board_sigma_v2_s204.h` — карта пинов |
 | `src/tasks/` | Задачи RTOS и `main.c` |
 | `tests/` | Юнит-тесты на хосте (gcc) |
 | `cmake/` | Toolchain `arm-none-eabi` |
@@ -29,6 +37,7 @@ VCI-Link v1 по USB CDC, диспетчер команд J2534, протоко�
 - [log_format.md](log_format.md) — формат записей журнала на устройстве
 - [parameter_derivation.md](parameter_derivation.md) — TLV анализатора
 - [legal.md](legal.md) — правовые ограничения
+- [../boards/starline_sigma_v2_s204.md](../boards/starline_sigma_v2_s204.md) — карта платы, известные микросхемы, bring-up чек-лист
 
 ## Быстрый старт
 

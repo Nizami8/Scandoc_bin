@@ -3,27 +3,43 @@
 ## Обзор
 
 Прошивка построена слоями: **BSP → протоколы → задачи RTOS → VCI-Link**.
-Windows-сторона (J2534 DLL) общается только через USB CDC и формат кадров
-VCI-Link v1; прикладной формат payload описан в
+Целевая плата — **StarLine Sigma V2 S204** (STM32F105RCT6 + MX25L3233F SPI
+NOR + TJA1048T dual-CAN трансивер, см.
+[docs/boards/starline_sigma_v2_s204.md](../boards/starline_sigma_v2_s204.md)
+и [bsp/board_sigma_v2_s204.h](../../firmware/src/bsp/board_sigma_v2_s204.h)).
+Windows-сторона (J2534 DLL) общается только через **USB CDC** и формат
+кадров VCI-Link v1; прикладной формат payload описан в
 [docs/protocol/vci_link_v1.md](../protocol/vci_link_v1.md).
 
+**ESP8266 в этой архитектуре не участвует** — на плате Sigma V2 S204 его
+физически нет. Дампы ESP8266 в корне репозитория и `docs/analysis/` — это
+отдельный, несвязанный артефакт (см. заголовок `docs/analysis/README.md`).
+
 ```
-  Хост (J2534 DLL)
-        │ USB CDC bulk
+  Хост (J2534 DLL, Windows)
+        │  J2534 PassThru API
+        ▼
+  host/j2534dll ──trace log──► host/tools (анализ, отчёты)
+        │  VCI-Link v1
+        │  USB CDC bulk
         ▼
   task_usb ──► vci_link_decoder ──► q_usb_to_proto
         ▲                              │
         │ q_proto_to_usb               ▼
-        └──────── task_protocol ◄── VCI_MSG_*
-                      │
+        └──────── task_protocol ◄── VCI_MSG_*     STM32F105RCT6
+                      │                             (Sigma V2 S204)
         ┌─────────────┼─────────────┐
         ▼             ▼             ▼
    proto/*       task_logger    task_analyzer
    (CAN/K-line)      │               │
         │             ▼               ▼
         │         logger_t      analyzer_*
+        │             │
+        │             ├──► USB CDC (событие 0xE1, основной поток лога)
+        │             └──► flash_log_ring ──► MX25L3233F (SPI NOR, кольцевой лог-сток)
         ▼
-   bsp_can / bsp_uart / bsp_timer
+   bsp_can ──► TJA1048T ──► CAN1 / CAN2 (две физические HS-CAN шины автомобиля)
+   bsp_uart / bsp_timer
 ```
 
 ## Ядро ОС (`src/os/`)
@@ -51,11 +67,20 @@ FreeRTOS подключается макросом `OS_PORT_FREERTOS=1` (исх�
 - очередью входящих `vci_msg_small_t` для `EVT_MSG_RX`;
 - стеками CAN/ISO-TP или K-line в зависимости от `protocol_id`.
 
-## Журнал (`src/log/`)
+## Журнал (`src/log/`, `src/storage/`)
 
 Producer (протокол, USB, анализатор) пишет TLV-записи в SPSC-кольцо;
-**task_logger** осушает кольцо и рассылает по стокам (USB-событие `0xE1`,
-UART-мост, flash — последние два опциональны).
+**task_logger** осушает кольцо и рассылает по стокам:
+
+- **USB** (событие `0xE1`, `task_usb_logger_sink`) — основной поток лога,
+  включён всегда;
+- **SPI NOR MX25L3233F** (`storage/flash_log_ring.c` через
+  `task_logger_flash_sink`) — энергонезависимый кольцевой сток, включается
+  в `main.c` только если при старте подтверждён JEDEC ID флеш-чипа;
+- UART-мост (`logger_sinks_t.uart_bridge_write`) — драйвер это
+  поддерживает, но на плате Sigma V2 S204 **не подключён** (там нет
+  ESP8266, см. `bsp/board_sigma_v2_s204.h`); поле оставлено на будущее
+  (например, отдельный сервисный UART-выход).
 
 Формат записи — см. [log_format.md](log_format.md).
 

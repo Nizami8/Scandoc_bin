@@ -43,6 +43,9 @@ make firmware
 - `VCI_MAX_CHANNELS=2`
 - `OS_ARENA_BYTES=16384`
 - `VCI_LOG_RING_BYTES=4096`
+- `VCI_BOARD_SIGMA_V2_S204=1` — выбор карты пинов
+  (`src/bsp/board_sigma_v2_s204.h`); других плат в проекте пока нет, макрос
+  зарезервирован под будущую вторую ревизию.
 
 ## Прошивка
 
@@ -75,4 +78,10 @@ st-flash write build/arm/arm-xbuild/vci_firmware.bin 0x08000000
 
 - `SELF_TEST (0x12)` — uptime, счётчики декодера VCI-Link;
 - `READ_VERSION (0x0C)` — строка `VCI_FIRMWARE_VERSION`;
-- UART2 115200 8N1 — зеркало журнала (если включено в logger).
+- UART2 115200 8N1 — опциональный отладочный вывод (на плате Sigma V2 S204
+  это **не** мост к ESP8266 — такого моста на этой плате нет, см.
+  `docs/boards/starline_sigma_v2_s204.md`); зеркало журнала через него по
+  умолчанию выключено, основной поток лога — USB.
+- Первая проверка новой платы перед доверием остальной периферии — bring-up
+  чек-лист в `docs/boards/starline_sigma_v2_s204.md` (JEDEC ID MX25L3233F,
+  переключение CAN, USB CDC).

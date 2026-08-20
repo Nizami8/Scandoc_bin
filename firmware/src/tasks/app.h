@@ -8,6 +8,7 @@
 #include "log/logger.h"
 #include "os/os.h"
 #include "proto/channel.h"
+#include "storage/flash_log_ring.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -50,6 +51,14 @@ typedef struct {
 
     vci_time_us_t boot_time_us;
     bool log_usb_sink;
+
+    /* Сток лога в SPI NOR MX25L3233F (см. storage/flash_log_ring.h,
+     * bsp/board_sigma_v2_s204.h). flash_sink_ready становится true в main()
+     * только после успешной проверки JEDEC ID чипа — если flash не
+     * отвечает (не распаяна/не подтверждена распиновка), сток остаётся
+     * выключенным, а не пишет в никуда молча. */
+    flash_log_ring_t flash_log;
+    bool flash_sink_ready;
 } vci_app_t;
 
 vci_app_t *vci_app(void);

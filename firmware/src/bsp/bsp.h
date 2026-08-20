@@ -1,9 +1,12 @@
 /*
  * bsp.h — инициализация тактирования, распиновки и светодиодов индикации.
  *
- * Полная распиновка — docs/firmware/pinout.md; здесь только программный
- * интерфейс. Тактирование: 8 МГц HSE -> 72 МГц SYSCLK (PLL x9), APB1/2 —
- * 36/72 МГц, USB OTG FS clock — 48 МГц (PLL/1.5, USBPRE=0).
+ * Плата по умолчанию — StarLine Sigma V2 S204 (см. bsp/board_sigma_v2_s204.h,
+ * docs/boards/starline_sigma_v2_s204.md): STM32F105RCT6 + MX25L3233F (SPI
+ * NOR) + TJA1048T (dual CAN transceiver), хост — USB. Полная распиновка —
+ * docs/firmware/pinout.md; здесь только программный интерфейс. Тактирование:
+ * 8 МГц HSE -> 72 МГц SYSCLK (PLL x9), APB1/2 — 36/72 МГц, USB OTG FS clock —
+ * 48 МГц (PLL/1.5, USBPRE=0).
  */
 #ifndef VCI_BSP_BSP_H
 #define VCI_BSP_BSP_H

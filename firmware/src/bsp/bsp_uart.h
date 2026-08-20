@@ -1,10 +1,21 @@
 /*
  * bsp_uart.h — драйвер USART1/2/3.
  *
- * Назначение по распиновке (см. docs/firmware/pinout.md):
+ * ВАЖНО (см. bsp/board_sigma_v2_s204.h и docs/boards/starline_sigma_v2_s204.md):
+ * на реальной плате StarLine Sigma V2 S204 ESP8266 ОТСУТСТВУЕТ — прежнее
+ * назначение USART2 как «моста к ESP8266» относилось к отдельному
+ * заводскому устройству (дампы в docs/analysis/), а не к этой плате.
+ * Основной канал хоста для Sigma V2 S204 — USB (см. bsp_usb.c). USART2
+ * остаётся в драйвере как опциональный отладочный/зеркальный выход журнала,
+ * ВЫКЛЮЧЕННЫЙ по умолчанию (logger_sinks_t.uart_bridge_write не подключается
+ * в main.c для этой платы) — не мост, а необязательная резервная линия.
+ *
+ * Назначение по распиновке (см. docs/firmware/pinout.md,
+ * TODO(schematic) для всех линий — не подтверждено для Sigma V2 S204):
  *   USART1 — K-line канал 1 (ISO 9141-2 / ISO 14230-4), K на PA9(TX)/PA10(RX)
  *            через транссивер (L293-подобный K-line buffer), L-линия — GPIO PB0;
- *   USART2 — мост к ESP8266 (Wi-Fi/TCP «tcpuart», см. docs/analysis/), TX PA2/RX PA3;
+ *   USART2 — опциональный отладочный/зеркальный выход (не ESP8266-мост на
+ *            этой плате), TX PA2/RX PA3, по умолчанию выключен как сток лога;
  *   USART3 — K-line канал 2 (второй разъём/резерв), TX PB10/RX PB11, L-линия PB1.
  *
  * Для 5-бод/fast init K-line драйвер (proto/kline.c) должен на время

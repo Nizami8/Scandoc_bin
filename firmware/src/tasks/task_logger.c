@@ -27,3 +27,12 @@ bool task_logger_log(vci_app_t *app, uint8_t type, uint8_t channel_id, uint8_t d
     os_mutex_unlock(app->logger_mutex);
     return ok;
 }
+
+void task_logger_flash_sink(void *user, const uint8_t *data, size_t len)
+{
+    vci_app_t *app = (vci_app_t *)user;
+    if (!app->flash_sink_ready) {
+        return;
+    }
+    flash_log_ring_write(&app->flash_log, data, len);
+}

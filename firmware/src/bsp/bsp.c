@@ -10,6 +10,7 @@
  */
 #include "bsp/bsp.h"
 
+#include "bsp/board_sigma_v2_s204.h"
 #include "bsp/stm32f105_regs.h"
 
 /* Тайм-аут ожидания готовности HSE/PLL в «попытках чтения флага» — конечное
@@ -80,21 +81,34 @@ void bsp_pins_init(void)
     RCC->APB2ENR |= RCC_APB2ENR_AFIOEN | RCC_APB2ENR_IOPAEN | RCC_APB2ENR_IOPBEN |
                     RCC_APB2ENR_IOPCEN | RCC_APB2ENR_IOPDEN | RCC_APB2ENR_IOPEEN;
 
-    /* Светодиоды — выходы push-pull 2 МГц (см. bsp_led_init/pinout.md,
-     * PC13..PC15: STATUS/ACTIVITY/USB, PC12: FAULT). Здесь только режим
-     * линии; порядок веб-удобно закрепить в одном месте с распиновкой. */
-    gpio_configure_pin(GPIOC, 12u, GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(GPIOC, 13u, GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(GPIOC, 14u, GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(GPIOC, 15u, GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
+    /* Светодиоды — выходы push-pull 2 МГц (пины из board_sigma_v2_s204.h,
+     * TODO(hardware-validation) — не подтверждены для Sigma V2 S204). Здесь
+     * только режим линии; сами номера пинов закреплены в одном месте с
+     * остальной распиновкой платы. */
+    gpio_configure_pin(BOARD_LED_FAULT_PORT, BOARD_LED_FAULT_PIN,
+                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
+    gpio_configure_pin(BOARD_LED_STATUS_PORT, BOARD_LED_STATUS_PIN,
+                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
+    gpio_configure_pin(BOARD_LED_ACTIVITY_PORT, BOARD_LED_ACTIVITY_PIN,
+                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
+    gpio_configure_pin(BOARD_LED_USB_PORT, BOARD_LED_USB_PIN,
+                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
 
-    /* Остальные линии (UART/CAN/ADC/USB/трансиверы) настраиваются в
-     * соответствующих bsp_*_init(), чтобы драйвер периферии владел своей
+    /* Остальные линии (UART/CAN/ADC/USB/SPI-flash/трансиверы) настраиваются
+     * в соответствующих bsp_*_init(), чтобы драйвер периферии владел своей
      * конфигурацией целиком и мог её менять при SET_CONFIG/CONNECT. */
 }
 
+/* Все светодиоды на этой плате — порт GPIOC (см. board_sigma_v2_s204.h);
+ * если реальная плата Sigma V2 S204 разведёт их иначе, потребуется убрать
+ * допущение единого порта здесь и хранить порт вместе с пином на LED. */
 static GPIO_TypeDef *const s_led_port = GPIOC;
-static const uint32_t s_led_pin[BSP_LED_COUNT] = {13u, 14u, 15u, 12u};
+static const uint32_t s_led_pin[BSP_LED_COUNT] = {
+    BOARD_LED_STATUS_PIN,
+    BOARD_LED_ACTIVITY_PIN,
+    BOARD_LED_USB_PIN,
+    BOARD_LED_FAULT_PIN,
+};
 
 void bsp_led_init(void)
 {

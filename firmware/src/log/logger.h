@@ -9,10 +9,13 @@
  *   протокола/USB, могут быть и из ISR через *_isr-варианты)
  *        │  logger_drain() — читает один потребитель (task_logger)
  *        ▼
- *   несколько «стоков» (sinks): поток по USB CDC как событие 0xE1,
- *   зеркало в UART2 (мост на ESP8266), кольцевой буфер во внутренней/
- *   внешней flash. Стоки независимы: task_logger вызывает нужные при
- *   каждой записи.
+ *   несколько «стоков» (sinks): поток по USB CDC как событие 0xE1 (основной,
+ *   всегда включён), кольцевой буфер во внешней SPI NOR flash MX25L3233F
+ *   (storage/flash_log_ring.h — на плате StarLine Sigma V2 S204, см.
+ *   bsp/board_sigma_v2_s204.h), опциональное зеркало в UART2 (НЕ мост на
+ *   ESP8266 — на этой плате его нет; поле оставлено под произвольный
+ *   отладочный UART-выход, по умолчанию выключено). Стоки независимы:
+ *   task_logger вызывает нужные при каждой записи.
  *
  * Формат записи — TLV с фиксированным префиксом (см. logger_record_hdr_t):
  * это позволяет разбирать журнал даже частично побитым (после сбоя питания
@@ -98,8 +101,12 @@ size_t log_record_decode(const uint8_t *in, size_t in_len, log_record_hdr_t *out
 
 typedef struct {
     void (*usb_cdc_write)(void *user, const uint8_t *data, size_t len); /* событие 0xE1 */
-    void (*uart_bridge_write)(void *user, const uint8_t *data, size_t len); /* ESP8266 */
-    void (*flash_write)(void *user, const uint8_t *data, size_t len); /* кольцо во flash */
+    /* Опциональный отладочный UART-мост. На плате Sigma V2 S204 НЕ
+     * подключён (ESP8266 в её архитектуре нет, см. bsp/board_sigma_v2_s204.h) —
+     * поле оставлено на будущее (например, другой сервисный UART-выход). */
+    void (*uart_bridge_write)(void *user, const uint8_t *data, size_t len);
+    /* Кольцо во внешней SPI NOR flash MX25L3233F, см. storage/flash_log_ring.h. */
+    void (*flash_write)(void *user, const uint8_t *data, size_t len);
     void *user;
 } logger_sinks_t;
 
