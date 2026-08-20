@@ -63,6 +63,8 @@ uint64_t vci_wall_ns(void)
 
 uint32_t vci_thread_id(void) { return (uint32_t)GetCurrentThreadId(); }
 
+uint32_t vci_process_id(void) { return (uint32_t)GetCurrentProcessId(); }
+
 void vci_sleep_ms(uint32_t ms) { Sleep(ms); }
 
 struct vci_mutex { CRITICAL_SECTION cs; };
@@ -81,6 +83,36 @@ void vci_mutex_destroy(vci_mutex *m)
 }
 void vci_mutex_lock(vci_mutex *m)   { if (m) EnterCriticalSection(&m->cs); }
 void vci_mutex_unlock(vci_mutex *m) { if (m) LeaveCriticalSection(&m->cs); }
+
+struct vci_thread { HANDLE h; vci_thread_func fn; void *arg; };
+
+static DWORD WINAPI win_thread_trampoline(LPVOID p)
+{
+    vci_thread *th = (vci_thread *)p;
+    th->fn(th->arg);
+    return 0;
+}
+
+vci_thread *vci_thread_start(vci_thread_func fn, void *arg)
+{
+    vci_thread *th = (vci_thread *)calloc(1, sizeof(*th));
+    if (!th) return NULL;
+    th->fn = fn;
+    th->arg = arg;
+    th->h = CreateThread(NULL, 0, win_thread_trampoline, th, 0, NULL);
+    if (!th->h) { free(th); return NULL; }
+    return th;
+}
+
+void vci_thread_join(vci_thread *th)
+{
+    if (!th) return;
+    if (th->h) {
+        WaitForSingleObject(th->h, INFINITE);
+        CloseHandle(th->h);
+    }
+    free(th);
+}
 
 struct vci_dynlib { HMODULE h; };
 
@@ -185,6 +217,8 @@ uint32_t vci_thread_id(void)
     return (uint32_t)(v ^ (v >> 32));
 }
 
+uint32_t vci_process_id(void) { return (uint32_t)getpid(); }
+
 void vci_sleep_ms(uint32_t ms)
 {
     struct timespec ts;
@@ -210,6 +244,35 @@ void vci_mutex_destroy(vci_mutex *m)
 }
 void vci_mutex_lock(vci_mutex *m)   { if (m) pthread_mutex_lock(&m->m); }
 void vci_mutex_unlock(vci_mutex *m) { if (m) pthread_mutex_unlock(&m->m); }
+
+struct vci_thread { pthread_t th; vci_thread_func fn; void *arg; };
+
+static void *posix_thread_trampoline(void *p)
+{
+    vci_thread *th = (vci_thread *)p;
+    th->fn(th->arg);
+    return NULL;
+}
+
+vci_thread *vci_thread_start(vci_thread_func fn, void *arg)
+{
+    vci_thread *th = (vci_thread *)calloc(1, sizeof(*th));
+    if (!th) return NULL;
+    th->fn = fn;
+    th->arg = arg;
+    if (pthread_create(&th->th, NULL, posix_thread_trampoline, th) != 0) {
+        free(th);
+        return NULL;
+    }
+    return th;
+}
+
+void vci_thread_join(vci_thread *th)
+{
+    if (!th) return;
+    pthread_join(th->th, NULL);
+    free(th);
+}
 
 struct vci_dynlib { void *h; };
 

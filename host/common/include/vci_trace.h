@@ -89,12 +89,14 @@ typedef struct {
     vci_trace *tr;
     uint32_t   api_id;
     uint32_t   thread_id;
+    uint32_t   call_seq;                      /* связывает ENTER/EXIT, см. log_format.md */
     uint64_t   t_enter_ns;
     int        entered;                       /* ENTER уже записан */
     uint16_t   arg_count;
     size_t     args_len;
     uint8_t    args[VCI_TRACE_ARG_MAX];
     size_t     text_len;
+    size_t     text_in_len;                   /* граница входных/выходных аргументов в text[] */
     char       text[VCI_TRACE_TEXT_MAX];
 } vci_call;
 

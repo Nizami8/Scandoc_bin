@@ -32,6 +32,9 @@ void vci_format_wall(uint64_t wall_ns, char *buf, size_t buf_size);
 /* Идентификатор текущего потока (для лога). */
 uint32_t vci_thread_id(void);
 
+/* Идентификатор текущего процесса (для имени файла лога). */
+uint32_t vci_process_id(void);
+
 void vci_sleep_ms(uint32_t ms);
 
 /* ---------------- Мьютекс ---------------- */
@@ -41,6 +44,15 @@ vci_mutex *vci_mutex_create(void);
 void       vci_mutex_destroy(vci_mutex *m);
 void       vci_mutex_lock(vci_mutex *m);
 void       vci_mutex_unlock(vci_mutex *m);
+
+/* ---------------- Поток ---------------- */
+typedef struct vci_thread vci_thread;
+typedef void *(*vci_thread_func)(void *arg);
+
+/* Запускает поток. Возвращает NULL при ошибке. */
+vci_thread *vci_thread_start(vci_thread_func fn, void *arg);
+/* Ждёт завершения и освобождает ресурсы потока. */
+void        vci_thread_join(vci_thread *th);
 
 /* ---------------- Динамическая загрузка ---------------- */
 typedef struct vci_dynlib vci_dynlib;

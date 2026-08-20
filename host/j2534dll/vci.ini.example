@@ -1,0 +1,34 @@
+; vci.ini -- конфигурация host/j2534dll. Копируется рядом с j2534dll.dll/.so
+; или указывается через переменную среды VCI_INI. Любое значение можно
+; переопределить переменной среды (см. заголовок vci_config.h):
+;   VCI_PORT, VCI_BAUD, VCI_TCP, VCI_LOG, VCI_LOG_LEVEL, VCI_LOG_PREFIX,
+;   VCI_TIMEOUT_MS, VCI_INI.
+
+[transport]
+; "serial" -- USB CDC / переходник на STM32; "tcp" -- через Wi-Fi мост ESP8266.
+type = serial
+port = /dev/ttyACM0
+; Windows: port = COM5
+baud = 921600
+; Для type = tcp:
+host = 192.168.4.1
+tcp_port = 35000
+timeout_ms = 2000
+open_retries = 2
+
+[log]
+enable = 1
+text = 1
+binary = 1
+device = 1
+raw_frames = 1
+; off|error|info|debug|trace
+level = trace
+; Каталог для .log/.vlog/.dev.vlog. По умолчанию:
+;   Windows: %PROGRAMDATA%\VCI\logs
+;   POSIX:   ~/.local/share/vci/logs
+dir =
+prefix = vci
+
+[device]
+name = VCI STM32F105
