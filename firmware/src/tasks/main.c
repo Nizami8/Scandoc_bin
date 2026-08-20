@@ -1,8 +1,19 @@
 /*
- * main.c — точка входа прошивки VCI (STM32F105RCT6, плата StarLine Sigma V2
- * S204 — см. bsp/board_sigma_v2_s204.h).
+ * main.c — точка входа прошивки VCI.
+ *
+ * Плата по умолчанию — ScanDoc Compact (STM32F446RG по схеме, см.
+ * bsp/board_scandoc_compact.h, docs/boards/scandoc_compact.md). На этой
+ * плате НЕТ SPI NOR flash и НЕТ USB (см. BOARD_HAS_SPI_FLASH/BOARD_HAS_USB)
+ * — соответствующие блоки ниже собираются только при их наличии, чтобы
+ * main.c не менялся при переключении на другую плату (например,
+ * board_sigma_v2_s204.h, где оба узла есть). Хост-транспорт на ScanDoc
+ * Compact — UART1 (см. BOARD_UART_HOST_*), напрямую и/или через Wi-Fi мост
+ * ESP-WROOM-02 на материнской плате; полноценная task-уровня интеграция
+ * этого UART-транспорта как замены task_usb.c — отдельная задача, не
+ * реализованная в рамках этой правки (см. docs/boards/scandoc_compact.md,
+ * раздел "Статус порта прошивки").
  */
-#include "bsp/board_sigma_v2_s204.h"
+#include "bsp/board_scandoc_compact.h"
 #include "bsp/bsp.h"
 #include "bsp/bsp_adc.h"
 #include "bsp/bsp_spi.h"
@@ -25,14 +36,15 @@
 #endif
 
 static uint8_t s_log_ring[VCI_LOG_RING_BYTES];
+
+#if BOARD_HAS_SPI_FLASH
 static mx25l3233f_ctx_t s_flash;
 
-/* Инициализирует SPI и MX25L3233F, проверяет JEDEC ID (0xC2 0x20 0x16 —
- * первый шаг bring-up чек-листа, docs/boards/starline_sigma_v2_s204.md) и
- * поднимает flash-сток лога только если чип реально отозвался — иначе
- * пины/распиновка SPI (TODO(schematic) в board_sigma_v2_s204.h) ещё не
- * подтверждены на конкретном экземпляре платы, и лучше молча остаться без
- * flash-стока (USB-поток лога продолжает работать), чем писать в никуда. */
+/* Инициализирует SPI и MX25L3233F, проверяет JEDEC ID (0xC2 0x20 0x16) и
+ * поднимает flash-сток лога только если чип реально отозвался — иначе лучше
+ * молча остаться без flash-стока, чем писать в никуда. Собирается только
+ * для плат, у которых BOARD_HAS_SPI_FLASH=1 (не ScanDoc Compact — там такой
+ * микросхемы на схеме нет, см. board_scandoc_compact.h). */
 static bool board_flash_storage_init(vci_app_t *app)
 {
     bsp_spi_init(BSP_SPI1);
@@ -51,6 +63,15 @@ static bool board_flash_storage_init(vci_app_t *app)
     }
     return true;
 }
+#else
+/* ScanDoc Compact: SPI NOR flash отсутствует на схеме — flash-сток лога
+ * недоступен на этой плате, USB/UART-поток лога продолжает работать. */
+static bool board_flash_storage_init(vci_app_t *app)
+{
+    (void)app;
+    return false;
+}
+#endif /* BOARD_HAS_SPI_FLASH */
 
 int main(void)
 {

@@ -2,7 +2,7 @@
 
 #include <string.h>
 
-#include "bsp/board_sigma_v2_s204.h"
+#include "bsp/board_scandoc_compact.h"
 #include "bsp/stm32f105_regs.h"
 
 typedef struct {
@@ -45,8 +45,11 @@ static void bind(void)
     }
     memset(s_dev, 0, sizeof(s_dev));
 
-    /* Пины — из board_sigma_v2_s204.h (единая редактируемая таблица),
-     * TODO(schematic) на обеих группах, см. комментарий там же. */
+    /* Пины — из board_scandoc_compact.h (единая редактируемая таблица),
+     * верифицированы по схеме (лист CPU стр.2/2): CAN1 = PB8/PB9 (RX/TX),
+     * CAN2 = PB12/PB13 (RX/TX) — это ШТАТНАЯ позиция AF9 обоих каналов на
+     * STM32F446 LQFP64, ремап (в F1-смысле) тут не нужен ни для одного —
+     * см. предупреждение про CAN2/K-line двойное назначение в заголовке. */
     s_dev[BSP_CAN1].can = CAN1;
     s_dev[BSP_CAN1].port = BOARD_CAN1_RX_PORT; /* RX/TX на одном порту (PB) */
     s_dev[BSP_CAN1].rx_pin = BOARD_CAN1_RX_PIN;
@@ -106,18 +109,33 @@ static int hw_init(void *user, const can_raw_baud_entry_t *timing, bool loopback
 
     RCC->APB1ENR |= RCC_APB1ENR_CAN1EN; /* CAN2 всегда требует тактирование CAN1 (общая SRAM фильтров) */
     RCC->APB2ENR |= RCC_APB2ENR_AFIOEN;
+    /* TODO(f446-port): на реальном STM32F446 нет регистра AFIO_MAPR/понятия
+     * "remap" — альтернативная функция (AF9 для CAN1/CAN2 на этих пинах)
+     * выбирается независимо на каждый пин через GPIOx->AFR[]. Код ниже
+     * (AFIO->MAPR) — это F1-модель из stm32f105_regs.h; PB8/PB9 (CAN1) и
+     * PB12/PB13 (CAN2) на F1 Connectivity Line ТОЖЕ достижимы этим путём
+     * (CAN1 remap=10, CAN2 без ремапа), поэтому сборка/эмуляция логики не
+     * ломается, но на реальной плате ScanDoc Compact эта запись в AFIO не
+     * будет иметь эффекта — нужен gpio_set() через AFR[] после f446-порта. */
     if (d->can == CAN1) {
-        /* USB OTG_FS на этой плате занимает PA11/PA12 — переносим CAN1 на
-         * PB8/PB9 через AFIO (см. board_sigma_v2_s204.h, TODO(schematic)). */
-        AFIO->MAPR = (AFIO->MAPR & ~AFIO_MAPR_CAN1_REMAP_MASK) | BOARD_CAN1_REMAP;
+        AFIO->MAPR = (AFIO->MAPR & ~AFIO_MAPR_CAN1_REMAP_MASK) | AFIO_MAPR_CAN1_REMAP_PB8_PB9;
     } else {
         RCC->APB1ENR |= RCC_APB1ENR_CAN2EN;
-        /* CAN2 — конфигурация AFIO по умолчанию (без ремапа): PB12/PB13. */
         AFIO->MAPR &= ~AFIO_MAPR_CAN2_REMAP;
     }
 
     gpio_set(d->port, d->rx_pin, GPIO_MODE_INPUT | GPIO_CNF_IN_FLOATING);
     gpio_set(d->port, d->tx_pin, GPIO_MODE_OUTPUT_50MHZ | GPIO_CNF_OUT_AF_PUSHPULL);
+
+    /* CAN1EN/CAN2EN (PA15/PC9, лист CPU стр.2/2) — управление выводом RS
+     * (slope control) трансиверов SN65HVD234, в проекте подписаны "EN".
+     * TODO(hardware-validation): полярность "включено" не подтверждена
+     * явно схемой — принято типовое для SN65HVD234 "низкий уровень =
+     * высокая скорость/включено". */
+    GPIO_TypeDef *en_port = (d->can == CAN1) ? BOARD_CAN1_EN_PORT : BOARD_CAN2_EN_PORT;
+    const uint32_t en_pin = (d->can == CAN1) ? BOARD_CAN1_EN_PIN : BOARD_CAN2_EN_PIN;
+    gpio_set(en_port, en_pin, GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
+    en_port->BSRR = (1u << en_pin) << 16; /* низкий уровень = включено (предположение) */
 
     /* Инициализация: запрос INRQ, ждём подтверждения INAK. */
     d->can->MCR |= CAN_MCR_INRQ;

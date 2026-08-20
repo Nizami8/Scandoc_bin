@@ -195,6 +195,8 @@ typedef struct {
 #define RCC_APB1ENR_TIM4EN (1u << 2)
 #define RCC_APB1ENR_USART2EN (1u << 17)
 #define RCC_APB1ENR_USART3EN (1u << 18)
+#define RCC_APB1ENR_UART4EN (1u << 19)
+#define RCC_APB1ENR_UART5EN (1u << 20)
 #define RCC_APB1ENR_SPI2EN (1u << 14)
 #define RCC_APB1ENR_SPI3EN (1u << 15)
 #define RCC_APB1ENR_CAN1EN (1u << 25)
@@ -307,6 +309,12 @@ typedef struct {
 #define USART1 ((USART_TypeDef *)0x40013800u)
 #define USART2 ((USART_TypeDef *)0x40004400u)
 #define USART3 ((USART_TypeDef *)0x40004800u)
+/* UART4/UART5 — Connectivity Line (STM32F105) добавляет их сверх USART1-3;
+ * тот же регистровый формат (UART = USART без синхронного режима). Введены
+ * для платы Scandoc Compact: L-линия там разведена на пару, соответствующую
+ * аппаратному UART5 (см. bsp/board_scandoc_compact.h, docs/boards/scandoc_compact.md). */
+#define UART4 ((USART_TypeDef *)0x40004C00u)
+#define UART5 ((USART_TypeDef *)0x40005000u)
 
 #define USART_SR_TXE (1u << 7)
 #define USART_SR_TC (1u << 6)

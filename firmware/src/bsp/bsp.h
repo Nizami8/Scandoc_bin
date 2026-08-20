@@ -1,12 +1,23 @@
 /*
  * bsp.h — инициализация тактирования, распиновки и светодиодов индикации.
  *
- * Плата по умолчанию — StarLine Sigma V2 S204 (см. bsp/board_sigma_v2_s204.h,
- * docs/boards/starline_sigma_v2_s204.md): STM32F105RCT6 + MX25L3233F (SPI
- * NOR) + TJA1048T (dual CAN transceiver), хост — USB. Полная распиновка —
- * docs/firmware/pinout.md; здесь только программный интерфейс. Тактирование:
- * 8 МГц HSE -> 72 МГц SYSCLK (PLL x9), APB1/2 — 36/72 МГц, USB OTG FS clock —
- * 48 МГц (PLL/1.5, USBPRE=0).
+ * Плата по умолчанию — ScanDoc Compact (см. bsp/board_scandoc_compact.h,
+ * docs/boards/scandoc_compact.md): MCU по схеме — STM32F446RG (Cortex-M4),
+ * 2x SN65HVD234 (CAN1/CAN2), ESP-WROOM-02 (Wi-Fi мост к хосту), без SPI NOR
+ * flash и без USB. StarLine Sigma V2 S204 (STM32F105RCT6 + MX25L3233F +
+ * TJA1048T, USB-хост, см. bsp/board_sigma_v2_s204.h) — ДРУГОЕ физическое
+ * изделие, оставлено доступным как альтернативный, не включённый по
+ * умолчанию заголовок.
+ *
+ * ВАЖНО: низкоуровневый регистровый слой ниже (stm32f105_regs.h,
+ * startup_stm32f105.c, конфигурация GPIO через CRL/CRH) реализован для
+ * STM32F105 (Cortex-M3, семейство F1) и НЕ является аппаратно корректным
+ * для STM32F446 (Cortex-M4, семейство F4, другая карта GPIO/RCC/PWR) —
+ * полный порт на F446 не входит в объём текущей правки, см.
+ * docs/boards/scandoc_compact.md, раздел "Статус порта прошивки". Тактирование
+ * ниже (8 МГц HSE -> 72 МГц SYSCLK) — это F1-модель, реальная плата ScanDoc
+ * Compact использует HSE 16 МГц (см. board_scandoc_compact.h) и потребует
+ * пересчёта PLL при портировании.
  */
 #ifndef VCI_BSP_BSP_H
 #define VCI_BSP_BSP_H

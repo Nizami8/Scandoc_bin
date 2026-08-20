@@ -7,6 +7,14 @@
  * Си (копирование .data/.bss — обычный цикл, без специфики ассемблера).
  * Начальный SP не нужно выставлять вручную: Cortex-M грузит его из первого
  * слова таблицы векторов аппаратно, до первой инструкции Reset_Handler.
+ *
+ * TODO(f446-port): реальная плата ScanDoc Compact (плата по умолчанию, см.
+ * bsp/board_scandoc_compact.h) несёт STM32F446RG — Cortex-M4 с иным набором
+ * системных исключений (в частности, порядок/состав НЕ отличается для
+ * IRQn 0..60 относительно F1 Connectivity Line, они совпадают по RM0008 и
+ * RM0390 для этого диапазона, но это не проверялось построково) и другим
+ * стеком тактирования/FPU. Этот файл остаётся F1-специфичным
+ * (STM32F105RCT6) до отдельного порта — см. docs/boards/scandoc_compact.md.
  */
 #include <stdint.h>
 
@@ -82,15 +90,19 @@ WEAK_IRQ(I2C2_ER_IRQHandler);
 WEAK_IRQ(SPI1_IRQHandler);
 WEAK_IRQ(SPI2_IRQHandler);
 void USART1_IRQHandler(void);
-void USART2_IRQHandler(void);
+/* USART2 на плате ScanDoc Compact НЕ используется как UART (PA2/PA3 —
+ * цифровые сигналы WLED/RST_ESP, см. board_scandoc_compact.h) — оставлен
+ * слабым обработчиком по умолчанию, в отличие от прежней распиновки
+ * Sigma V2 S204. */
+WEAK_IRQ(USART2_IRQHandler);
 void USART3_IRQHandler(void);
 WEAK_IRQ(EXTI15_10_IRQHandler);
 WEAK_IRQ(RTCAlarm_IRQHandler);
 WEAK_IRQ(OTG_FS_WKUP_IRQHandler);
 WEAK_IRQ(TIM5_IRQHandler);
 WEAK_IRQ(SPI3_IRQHandler);
-WEAK_IRQ(UART4_IRQHandler);
-WEAK_IRQ(UART5_IRQHandler);
+WEAK_IRQ(UART4_IRQHandler); /* не используется на ScanDoc Compact */
+void UART5_IRQHandler(void); /* L-line (BSP_UART3), см. board_scandoc_compact.h */
 WEAK_IRQ(TIM6_IRQHandler);
 WEAK_IRQ(TIM7_IRQHandler);
 WEAK_IRQ(DMA2_Channel1_IRQHandler);
@@ -213,9 +225,12 @@ void CAN2_SCE_IRQHandler(void) { bsp_can_irq_sce(BSP_CAN2); }
 void TIM2_IRQHandler(void) { bsp_timer_irq_update(); }
 void TIM4_IRQHandler(void) { bsp_timer_irq_j1850(); }
 
-void USART1_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART1); }
-void USART2_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART2); }
-void USART3_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART3); }
+/* Раскладка BSP_UART* -> физический USARTx/UARTx — см.
+ * board_scandoc_compact.h: USART1 = хост-UART (BSP_UART2), USART3 = K-line
+ * (BSP_UART1), UART5 = L-line (BSP_UART3). */
+void USART1_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART2); }
+void USART3_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART1); }
+void UART5_IRQHandler(void) { bsp_uart_irq_handler(BSP_UART3); }
 
 void OTG_FS_IRQHandler(void) { bsp_usb_irq_handler(); }
 

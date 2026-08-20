@@ -1,26 +1,28 @@
 /*
- * bsp_uart.h — драйвер USART1/2/3.
+ * bsp_uart.h — драйвер логических UART-каналов K-line/L-line/хост.
  *
- * ВАЖНО (см. bsp/board_sigma_v2_s204.h и docs/boards/starline_sigma_v2_s204.md):
- * на реальной плате StarLine Sigma V2 S204 ESP8266 ОТСУТСТВУЕТ — прежнее
- * назначение USART2 как «моста к ESP8266» относилось к отдельному
- * заводскому устройству (дампы в docs/analysis/), а не к этой плате.
- * Основной канал хоста для Sigma V2 S204 — USB (см. bsp_usb.c). USART2
- * остаётся в драйвере как опциональный отладочный/зеркальный выход журнала,
- * ВЫКЛЮЧЕННЫЙ по умолчанию (logger_sinks_t.uart_bridge_write не подключается
- * в main.c для этой платы) — не мост, а необязательная резервная линия.
- *
- * Назначение по распиновке (см. docs/firmware/pinout.md,
- * TODO(schematic) для всех линий — не подтверждено для Sigma V2 S204):
- *   USART1 — K-line канал 1 (ISO 9141-2 / ISO 14230-4), K на PA9(TX)/PA10(RX)
- *            через транссивер (L293-подобный K-line buffer), L-линия — GPIO PB0;
- *   USART2 — опциональный отладочный/зеркальный выход (не ESP8266-мост на
- *            этой плате), TX PA2/RX PA3, по умолчанию выключен как сток лога;
- *   USART3 — K-line канал 2 (второй разъём/резерв), TX PB10/RX PB11, L-линия PB1.
+ * Плата по умолчанию — ScanDoc Compact (см. bsp/board_scandoc_compact.h,
+ * docs/boards/scandoc_compact.md). По верифицированной схеме (лист CPU
+ * стр.2/2) физическая раскладка:
+ *   BSP_UART1 — K-line (ISO 9141-2 / ISO 14230-4), аппаратно USART3,
+ *               TX=PC10/RX=PC11, подтяжка K-line — GPIO PB15 (PULLK);
+ *   BSP_UART2 — хост-UART (к ПК напрямую и/или через Wi-Fi мост
+ *               ESP-WROOM-02 на материнской плате, см.
+ *               docs/analysis/README.md — та же плата с другой стороны
+ *               интерфейса), аппаратно USART1, TX=PA9/RX=PA10; там же
+ *               аппаратные CTS_PC=PA11/RTS_PC=PA12, управление потоком
+ *               пока не реализовано в этом драйвере (TODO(feature));
+ *   BSP_UART3 — L-line (вспомогательная линия ISO 9141-2), аппаратно UART5,
+ *               TX=PC12/RX=PD2, подтяжка L-line — GPIO PB14 (PULLL).
  *
  * Для 5-бод/fast init K-line драйвер (proto/kline.c) должен на время
  * инициализации управлять линией напрямую через GPIO, не как UART —
  * bsp_uart_enable(id, false) освобождает TX-пин для bsp_uart_set_line_k().
+ *
+ * Для платы StarLine Sigma V2 S204 (другое физическое изделие,
+ * STM32F105RCT6, см. board_sigma_v2_s204.h) эта распиновка НЕ действует —
+ * там были свои (неподтверждённые) допущения USART1/2/3 на PA9-10/PA2-3/
+ * PB10-11, см. историю git для деталей на момент актуальности той платы.
  */
 #ifndef VCI_BSP_BSP_UART_H
 #define VCI_BSP_BSP_UART_H

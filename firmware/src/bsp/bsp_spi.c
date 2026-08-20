@@ -1,8 +1,18 @@
 #include "bsp/bsp_spi.h"
 
-#include "bsp/board_sigma_v2_s204.h"
+#include "bsp/board_scandoc_compact.h"
 #include "bsp/stm32f105_regs.h"
 
+/* ScanDoc Compact (плата по умолчанию) не содержит SPI NOR flash — ни на
+ * схеме CPU-платы, ни на схеме материнской платы MX25L3233F/аналог не
+ * найдены (см. board_scandoc_compact.h, BOARD_HAS_SPI_FLASH). Поэтому все
+ * BOARD_FLASH_* пины (существовавшие только для board_sigma_v2_s204.h)
+ * здесь не определены, а флеш-специфичный код ниже собирается только для
+ * платы, где BOARD_HAS_SPI_FLASH=1. bsp_spi_init()/bsp_spi_transfer_byte()
+ * (общий байтовый обмен SPI) остаются доступны всегда — это просто регистры
+ * периферии SPI1/SPI2, не привязанные к конкретному потребителю. */
+
+#if BOARD_HAS_SPI_FLASH
 static void gpio_set(GPIO_TypeDef *port, uint32_t pin, uint32_t mode_cnf)
 {
     volatile uint32_t *reg = (pin < 8u) ? &port->CRL : &port->CRH;
@@ -10,6 +20,7 @@ static void gpio_set(GPIO_TypeDef *port, uint32_t pin, uint32_t mode_cnf)
     const uint32_t mask = 0xFu << shift;
     *reg = (*reg & ~mask) | ((mode_cnf & 0xFu) << shift);
 }
+#endif /* BOARD_HAS_SPI_FLASH — на ScanDoc Compact пины SPI не настраиваются вовсе */
 
 static SPI_TypeDef *spi_reg(bsp_spi_id_t id)
 {
@@ -24,15 +35,20 @@ void bsp_spi_init(bsp_spi_id_t id)
         RCC->APB1ENR |= RCC_APB1ENR_SPI2EN;
     }
 
+#if BOARD_HAS_SPI_FLASH
     /* На плате Sigma V2 S204 сейчас единственный потребитель SPI — MX25L3233F
      * на BOARD_FLASH_SPI (см. board_sigma_v2_s204.h), поэтому пины берём
      * оттуда напрямую, а не через параметр id (когда появится второе SPI-
-     * устройство, стоит завести таблицу пинов по аналогии с bsp_uart.c). */
+     * устройство, стоит завести таблицу пинов по аналогии с bsp_uart.c).
+     * На ScanDoc Compact (BOARD_HAS_SPI_FLASH=0) этих макросов нет в принципе
+     * — SPI-периферия физически не разведена ни на один известный узел на
+     * этой плате, поэтому настройка пинов здесь пропускается целиком. */
     gpio_set(BOARD_FLASH_SCK_PORT, BOARD_FLASH_SCK_PIN,
              GPIO_MODE_OUTPUT_50MHZ | GPIO_CNF_OUT_AF_PUSHPULL);
     gpio_set(BOARD_FLASH_MOSI_PORT, BOARD_FLASH_MOSI_PIN,
              GPIO_MODE_OUTPUT_50MHZ | GPIO_CNF_OUT_AF_PUSHPULL);
     gpio_set(BOARD_FLASH_MISO_PORT, BOARD_FLASH_MISO_PIN, GPIO_MODE_INPUT | GPIO_CNF_IN_FLOATING);
+#endif /* BOARD_HAS_SPI_FLASH */
 
     SPI_TypeDef *s = spi_reg(id);
     s->CR1 = 0u; /* выключить перед перенастройкой */
@@ -58,6 +74,8 @@ uint8_t bsp_spi_transfer_byte(bsp_spi_id_t id, uint8_t tx)
     }
     return (uint8_t)s->DR;
 }
+
+#if BOARD_HAS_SPI_FLASH
 
 void bsp_spi_flash_cs_init(void)
 {
@@ -94,3 +112,22 @@ const mx25l3233f_ops_t *bsp_spi_flash_ops(void)
 {
     return &s_flash_ops;
 }
+
+#else /* !BOARD_HAS_SPI_FLASH — ScanDoc Compact: SPI NOR не найдена на схеме */
+
+void bsp_spi_flash_cs_init(void)
+{
+    /* нет флеш-чипа на этой плате — ничего конфигурировать не требуется */
+}
+
+void bsp_spi_flash_cs_select(bool select)
+{
+    (void)select;
+}
+
+const mx25l3233f_ops_t *bsp_spi_flash_ops(void)
+{
+    return NULL; /* main.c обязан проверять BOARD_HAS_SPI_FLASH перед использованием */
+}
+
+#endif /* BOARD_HAS_SPI_FLASH */

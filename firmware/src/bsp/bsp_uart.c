@@ -1,6 +1,7 @@
 #include "bsp/bsp_uart.h"
 
 #include "bsp/bsp.h"
+#include "bsp/board_scandoc_compact.h"
 #include "bsp/stm32f105_regs.h"
 #include "core/j2534_defs.h"
 
@@ -10,7 +11,7 @@ typedef struct {
     uint32_t tx_pin;
     GPIO_TypeDef *rx_port;
     uint32_t rx_pin;
-    GPIO_TypeDef *aux_port; /* L-линия (только для K-line каналов) */
+    GPIO_TypeDef *aux_port; /* подтяжка K/L-линии (PULLK/PULLL) — только для K/L-line каналов */
     uint32_t aux_pin;
     uint32_t pclk_hz;
 
@@ -19,38 +20,51 @@ typedef struct {
     bool enabled;
 } bsp_uart_line_t;
 
-/* Раскладка по плате — см. комментарий в bsp_uart.h и docs/firmware/pinout.md. */
+/* Раскладка по плате ScanDoc Compact (см. board_scandoc_compact.h,
+ * docs/boards/scandoc_compact.md, docs/firmware/pinout.md):
+ *   BSP_UART1 = K-line, аппаратно USART3 (PC10/PC11, лист CPU стр.2/2),
+ *               подтяжка PULLK на PB15;
+ *   BSP_UART2 = хост-UART (к ПК и/или Wi-Fi мосту ESP-WROOM-02), аппаратно
+ *               USART1 (PA9/PA10, там же CTS_PC/RTS_PC на PA11/PA12 —
+ *               аппаратное управление потоком пока не реализовано в этом
+ *               драйвере, TODO(feature));
+ *   BSP_UART3 = L-line, аппаратно UART5 (PC12/PD2 — RX и TX на РАЗНЫХ
+ *               портах, структура уже это поддерживает), подтяжка PULLL
+ *               на PB14.
+ * Ранее (до присланной схемы) здесь предполагались USART1/2/3 на
+ * PA9-10/PA2-3/PB10-11 без верификации — см. историю в git и старый
+ * board_sigma_v2_s204.h (актуален только для платы Sigma V2 S204). */
 static bsp_uart_line_t s_lines[BSP_UART_COUNT] = {
-    [BSP_UART1] = {.usart = USART1, .tx_port = NULL, .tx_pin = 9u, .rx_port = NULL, .rx_pin = 10u,
+    [BSP_UART1] = {.usart = USART3, .tx_port = NULL, .tx_pin = BOARD_UART_KLINE_TX_PIN,
+                  .rx_port = NULL, .rx_pin = BOARD_UART_KLINE_RX_PIN,
+                  .aux_port = NULL, .aux_pin = BOARD_UART_KLINE_PULL_PIN, .pclk_hz = BSP_APB1_HZ},
+    [BSP_UART2] = {.usart = USART1, .tx_port = NULL, .tx_pin = BOARD_UART_HOST_TX_PIN,
+                  .rx_port = NULL, .rx_pin = BOARD_UART_HOST_RX_PIN,
                   .aux_port = NULL, .aux_pin = 0u, .pclk_hz = BSP_APB2_HZ},
-    [BSP_UART2] = {.usart = USART2, .tx_port = NULL, .tx_pin = 2u, .rx_port = NULL, .rx_pin = 3u,
-                  .aux_port = NULL, .aux_pin = 0u, .pclk_hz = BSP_APB1_HZ},
-    [BSP_UART3] = {.usart = USART3, .tx_port = NULL, .tx_pin = 10u, .rx_port = NULL, .rx_pin = 11u,
-                  .aux_port = NULL, .aux_pin = 1u, .pclk_hz = BSP_APB1_HZ},
+    [BSP_UART3] = {.usart = UART5, .tx_port = NULL, .tx_pin = BOARD_UART_LLINE_TX_PIN,
+                  .rx_port = NULL, .rx_pin = BOARD_UART_LLINE_RX_PIN,
+                  .aux_port = NULL, .aux_pin = BOARD_UART_LLINE_PULL_PIN, .pclk_hz = BSP_APB1_HZ},
 };
 
-/* GPIOA для UART1/2 (TX/RX), GPIOB для UART3 и L-линий — заполняется один
- * раз при первой инициализации (нельзя использовать статические
- * инициализаторы указателей на структуры, зависящие от порядка линковки,
- * до вызова main на некоторых тулчейнах, поэтому связываем портами тут). */
+/* Порты (GPIO_TypeDef*) заполняются один раз при первой инициализации
+ * (нельзя использовать статические инициализаторы указателей на структуры,
+ * зависящие от порядка линковки, до вызова main на некоторых тулчейнах). */
 static void bind_ports(bsp_uart_id_t id)
 {
     switch (id) {
-    case BSP_UART1:
-        s_lines[id].tx_port = GPIOA;
-        s_lines[id].rx_port = GPIOA;
-        s_lines[id].aux_port = GPIOB;
-        s_lines[id].aux_pin = 0u;
+    case BSP_UART1: /* K-line: USART3 PC10/PC11, подтяжка PB15 */
+        s_lines[id].tx_port = BOARD_UART_KLINE_TX_PORT;
+        s_lines[id].rx_port = BOARD_UART_KLINE_RX_PORT;
+        s_lines[id].aux_port = BOARD_UART_KLINE_PULL_PORT;
         break;
-    case BSP_UART2:
-        s_lines[id].tx_port = GPIOA;
-        s_lines[id].rx_port = GPIOA;
+    case BSP_UART2: /* хост-UART: USART1 PA9/PA10 */
+        s_lines[id].tx_port = BOARD_UART_HOST_TX_PORT;
+        s_lines[id].rx_port = BOARD_UART_HOST_RX_PORT;
         break;
-    case BSP_UART3:
-        s_lines[id].tx_port = GPIOB;
-        s_lines[id].rx_port = GPIOB;
-        s_lines[id].aux_port = GPIOB;
-        s_lines[id].aux_pin = 1u;
+    case BSP_UART3: /* L-line: UART5, TX=PC12/RX=PD2, подтяжка PB14 */
+        s_lines[id].tx_port = BOARD_UART_LLINE_TX_PORT;
+        s_lines[id].rx_port = BOARD_UART_LLINE_RX_PORT;
+        s_lines[id].aux_port = BOARD_UART_LLINE_PULL_PORT;
         break;
     default:
         break;
@@ -87,11 +101,11 @@ void bsp_uart_init(bsp_uart_id_t id, uint32_t baud, uint8_t data_bits, uint8_t p
     bsp_uart_line_t *l = &s_lines[id];
 
     if (id == BSP_UART1) {
-        RCC->APB2ENR |= RCC_APB2ENR_USART1EN;
+        RCC->APB1ENR |= RCC_APB1ENR_USART3EN; /* K-line = USART3 */
     } else if (id == BSP_UART2) {
-        RCC->APB1ENR |= RCC_APB1ENR_USART2EN;
+        RCC->APB2ENR |= RCC_APB2ENR_USART1EN; /* хост-UART = USART1 */
     } else {
-        RCC->APB1ENR |= RCC_APB1ENR_USART3EN;
+        RCC->APB1ENR |= RCC_APB1ENR_UART5EN; /* L-line = UART5 */
     }
 
     /* TX: alternate function push-pull 10 МГц, RX: floating input. */

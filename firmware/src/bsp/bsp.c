@@ -7,10 +7,22 @@
  * (например, режим AF для USART) настраивают сами bsp_uart.c/bsp_can.c при
  * инициализации — bsp_pins_init() отвечает только за базовую конфигурацию
  * направлений линий.
+ *
+ * Плата по умолчанию — ScanDoc Compact (см. bsp/board_scandoc_compact.h).
+ * На ScanDoc Compact у STM32 всего один управляемый светодиод (WLED, PA2,
+ * см. BOARD_GPIO_WLED_*) — в отличие от Sigma V2 S204, где ожидалось 4
+ * отдельных LED (STATUS/ACTIVITY/USB/FAULT) на PC12-15. Чтобы не трогать
+ * bsp_led_t/вызывающий код (task_supervisor.c, main.c рассчитывают на 4
+ * логических индикатора), все 4 логических LED здесь программно сведены на
+ * один физический WLED — см. s_led_pin ниже. Это осознанное упрощение,
+ * TODO(hardware-validation)/TODO(product-decision): решить, нужна ли на
+ * этой платой более тонкая индикация (например, разными паттернами мигания
+ * одного LED) — сейчас bsp_led_set() разных «каналов» будет просто включать/
+ * выключать один и тот же светодиод.
  */
 #include "bsp/bsp.h"
 
-#include "bsp/board_sigma_v2_s204.h"
+#include "bsp/board_scandoc_compact.h"
 #include "bsp/stm32f105_regs.h"
 
 /* Тайм-аут ожидания готовности HSE/PLL в «попытках чтения флага» — конечное
@@ -31,6 +43,12 @@ static bool wait_flag_set(volatile uint32_t *reg, uint32_t mask)
 
 void bsp_clock_init(void)
 {
+    /* TODO(f446-port): реальная плата ScanDoc Compact использует HSE 16 МГц
+     * (см. BOARD_HSE_HZ в board_scandoc_compact.h) и RCC/PLL с совершенно
+     * другой раскладкой регистров (STM32F446, PLLM/PLLN/PLLP/PLLQ + PWR
+     * voltage scaling), а не HSE 8 МГц + простой PLLMUL, как ниже для F1.
+     * Код ниже оставлен как есть (соответствует stm32f105_regs.h/F1) —
+     * полный порт тактирования на F446 не входит в объём текущей правки. */
     /* 1) Запускаем внешний кварц 8 МГц. */
     RCC->CR |= RCC_CR_HSEON;
     if (!wait_flag_set(&RCC->CR, RCC_CR_HSERDY)) {
@@ -81,17 +99,10 @@ void bsp_pins_init(void)
     RCC->APB2ENR |= RCC_APB2ENR_AFIOEN | RCC_APB2ENR_IOPAEN | RCC_APB2ENR_IOPBEN |
                     RCC_APB2ENR_IOPCEN | RCC_APB2ENR_IOPDEN | RCC_APB2ENR_IOPEEN;
 
-    /* Светодиоды — выходы push-pull 2 МГц (пины из board_sigma_v2_s204.h,
-     * TODO(hardware-validation) — не подтверждены для Sigma V2 S204). Здесь
-     * только режим линии; сами номера пинов закреплены в одном месте с
-     * остальной распиновкой платы. */
-    gpio_configure_pin(BOARD_LED_FAULT_PORT, BOARD_LED_FAULT_PIN,
-                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(BOARD_LED_STATUS_PORT, BOARD_LED_STATUS_PIN,
-                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(BOARD_LED_ACTIVITY_PORT, BOARD_LED_ACTIVITY_PIN,
-                       GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
-    gpio_configure_pin(BOARD_LED_USB_PORT, BOARD_LED_USB_PIN,
+    /* Единственный светодиод, подтверждённый схемой ScanDoc Compact —
+     * WLED (PA2, лист CPU стр.2/2), см. board_scandoc_compact.h. Выход
+     * push-pull 2 МГц, как и раньше для LED на Sigma V2 S204. */
+    gpio_configure_pin(BOARD_GPIO_WLED_PORT, BOARD_GPIO_WLED_PIN,
                        GPIO_MODE_OUTPUT_2MHZ | GPIO_CNF_OUT_PUSHPULL);
 
     /* Остальные линии (UART/CAN/ADC/USB/SPI-flash/трансиверы) настраиваются
@@ -99,15 +110,16 @@ void bsp_pins_init(void)
      * конфигурацией целиком и мог её менять при SET_CONFIG/CONNECT. */
 }
 
-/* Все светодиоды на этой плате — порт GPIOC (см. board_sigma_v2_s204.h);
- * если реальная плата Sigma V2 S204 разведёт их иначе, потребуется убрать
- * допущение единого порта здесь и хранить порт вместе с пином на LED. */
-static GPIO_TypeDef *const s_led_port = GPIOC;
+/* На ScanDoc Compact у STM32 только один физический светодиод (WLED, PA2).
+ * Все 4 логических канала bsp_led_t сведены на этот один пин, чтобы не
+ * переписывать вызывающий код (task_supervisor.c, main.c) — см. комментарий
+ * в заголовке файла. */
+static GPIO_TypeDef *const s_led_port = BOARD_GPIO_WLED_PORT;
 static const uint32_t s_led_pin[BSP_LED_COUNT] = {
-    BOARD_LED_STATUS_PIN,
-    BOARD_LED_ACTIVITY_PIN,
-    BOARD_LED_USB_PIN,
-    BOARD_LED_FAULT_PIN,
+    BOARD_GPIO_WLED_PIN, /* BSP_LED_STATUS */
+    BOARD_GPIO_WLED_PIN, /* BSP_LED_ACTIVITY */
+    BOARD_GPIO_WLED_PIN, /* BSP_LED_USB */
+    BOARD_GPIO_WLED_PIN, /* BSP_LED_FAULT */
 };
 
 void bsp_led_init(void)
