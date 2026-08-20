@@ -1,0 +1,126 @@
+=== version_build (12 distinct) ===
+  127.0.0.1                                        0x0878F6
+  2.2.0                                            0x091D34
+  20180109-100352                                  0x0878B3
+  8.8.8.8                                          0x082083
+  SDK                                              0x07ABE1, 0x07CCF3
+  arch                                             0x087F50
+  cesanta                                          0x0885D9, 0x088606
+  fw_id                                            0x0876AD
+  fw_timestamp                                     0x0876B3
+  fw_version                                       0x0876C0
+  master@cc06a123                                  0x0878C3
+  smartjs                                          0x07E6DB
+
+=== tcpuart_config (44 distinct) ===
+  baud_rate                                        0x088CCE
+  keepalive                                        0x088C82, 0x088C95, 0x088CAC, 0x088E7A
+  listener                                         0x08201A, 0x082036, 0x08792B, 0x088B6D, 0x088B7F, 0x088B95
+  misc.beeper.gpio_no                              0x088DEE
+  misc.beeper.timeout_seconds                      0x088DD2
+  rexmit                                           0x07E3D4, 0x07E4BE, 0x088C50, 0x088C6E, 0x088E73
+  rx_buf_size                                      0x088CDD
+  rx_fc_ena                                        0x088CEE
+  rx_fifo                                          0x088CFD, 0x088D16, 0x088D2D
+  rx_linger                                        0x088D40
+  status_interval_ms                               0x088C29, 0x088DBF
+  swap_rxcts_txrts                                 0x088DA9
+  tcp.client.reconnect_interval                    0x088C07
+  tcp.client.remote_addr                           0x088BAA
+  tcp.client.tls.ca_cert                           0x088BD5
+  tcp.client.tls.cert                              0x088BC1
+  tcp.client.tls.server_name                       0x088BEC
+  tcp.keepalive.count                              0x088CA8
+  tcp.keepalive.idle                               0x088C7E
+  tcp.keepalive.interval                           0x088C91
+  tcp.listener.port                                0x088B69
+  tcp.listener.tls.ca_cert                         0x088B91
+  tcp.listener.tls.cert                            0x088B7B
+  tcp.rexmit.adaptive                              0x088C6A
+  tcp.rexmit.initial_timeout_ms                    0x088C4C
+  tcp.status_interval_ms                           0x088C25
+  tcp.tx_buf_size                                  0x088C3C
+  tx_buf_size                                      0x088C40, 0x088D56
+  tx_fc_ena                                        0x088D67
+  tx_fifo                                          0x088D76, 0x088D90
+  uart.baud_rate                                   0x088CC9
+  uart.rx_buf_size                                 0x088CD8
+  uart.rx_fc_ena                                   0x088CE9
+  uart.rx_fifo_alarm                               0x088D28
+  uart.rx_fifo_fc_thresh                           0x088D11
+  uart.rx_fifo_full_thresh                         0x088CF8
+  uart.rx_linger_micros                            0x088D3B
+  uart.status_interval_ms                          0x088DBA
+  uart.swap_rxcts_txrts                            0x088DA4
+  uart.tx_buf_size                                 0x088D51
+  uart.tx_fc_ena                                   0x088D62
+  uart.tx_fifo_empty_thresh                        0x088D71
+  uart.tx_fifo_full_thresh                         0x088D8B
+  uart.uart_no                                     0x088CBC
+
+=== wifi (22 distinct) ===
+  STA                                              0x087AE8, 0x087AF7, 0x087D84
+  dhcp                                             0x07B340, 0x07C920
+  netmask                                          0x088907
+  pass                                             0x087E43, 0x0882A5, 0x0888B8
+  ssid                                             0x088241, 0x088297, 0x0888AB
+  station                                          0x07C1E0, 0x07C280, 0x087D70
+  wifi.ap.channel                                  0x0888CC
+  wifi.ap.dhcp_end                                 0x08892D
+  wifi.ap.dhcp_start                               0x08891A
+  wifi.ap.enable                                   0x088867
+  wifi.ap.gw                                       0x08890F
+  wifi.ap.hidden                                   0x0888BD
+  wifi.ap.ip                                       0x0888F4
+  wifi.ap.keep_enabled                             0x088876
+  wifi.ap.max_connections                          0x0888DC
+  wifi.ap.netmask                                  0x0888FF
+  wifi.ap.pass                                     0x0888B0
+  wifi.ap.ssid                                     0x0888A3
+  wifi.ap.trigger_on_gpio                          0x08888B
+  wifi.sta.enable                                  0x08827E
+  wifi.sta.pass                                    0x08829C
+  wifi.sta.ssid                                    0x08828E
+
+=== http_rpc_cloud (12 distinct) ===
+  Content-Length                                   0x0813F9, 0x081705, 0x081788, 0x08196D, 0x081994, 0x081A91, 0x082106, 0x082184
+  Content-Type                                     0x07D986, 0x07DA5C, 0x07DAC9, 0x081533, 0x081A6A, 0x0826D2, 0x0872A8, 0x087332
+  DELETE                                           0x0821A3
+  GET                                              0x0815F8, 0x0818BB
+  MKCOL                                            0x08131F
+  OPTIONS                                          0x0821AF
+  PROPFIND                                         0x08219A
+  Sec-WebSocket                                    0x0815E1, 0x081632, 0x08164D, 0x081670, 0x081929, 0x08193E, 0x0885E5
+  Sys.conf.save                                    0x087E7F
+  Transfer-Encoding                                0x08190F, 0x081950
+  clubby                                           0x07CF9B, 0x082DC2, 0x0885D2, 0x0885FF, 0x08875E, 0x0889EE, 0x088A05, 0x088A1B
+  websocket                                        0x0815C1, 0x081612, 0x0887C6
+
+=== ota_update (7 distinct) ===
+  manifest.json                                    0x07D720
+  rboot                                            0x07CD76
+  slot                                             0x07CD37
+  update.manifest_url                              0x088990
+  update.server_timeout                            0x0889A4
+  update.update_to_any_version                     0x0889BA
+  zip                                              0x07DB8B, 0x0823EC
+
+=== mdns_hostname (3 distinct) ===
+  _tcp                                             0x07E544, 0x07E5CD, 0x087AAC
+  _udp                                             0x07E56A
+  hostname                                         0x088082
+
+=== filesystem (9 distinct) ===
+  .html                                            0x0821F6
+  .js                                              0x087D02
+  .json                                            0x07D728, 0x0871F2, 0x087209, 0x08721A, 0x0875E8
+  SPIFFS                                           0x087B3D
+  conf.json                                        0x0875E4
+  conf_app_defaults.json                           0x0871F8
+  conf_sys_defaults.json                           0x0871E1
+  conf_vendor.json                                 0x08720F
+  spiffs                                           0x087BFD, 0x087C18
+
+=== automotive_obd (1 distinct) ===
+  7E6                                              0x03BB7A
+

@@ -1,0 +1,76 @@
+[
+  ["wifi", "o", {"hide": true}],
+
+  ["wifi.sta", "o", {"title": "Connect To Existing WiFi"}],
+  ["wifi.sta.enable", "b", {"title": "Enable or disable station"}],
+  ["wifi.sta.ssid", "s", {"title": "SSID"}],
+  ["wifi.sta.pass", "s", {"title": "Password", "type": "password"}],
+
+  ["wifi.ap", "o", {"title": "WiFi Access Point"}],
+  ["wifi.ap.enable", "b", {"title": "Enable or disable AP"}],
+  ["wifi.ap.keep_enabled", "b", {"title": "Keep AP enabled when station is on"}],
+  ["wifi.ap.trigger_on_gpio", "i", {"title": "Trigger AP on low GPIO"}],
+  ["wifi.ap.ssid", "s", {"title": "SSID"}],
+  ["wifi.ap.pass", "s", {"title": "Password"}],
+  ["wifi.ap.hidden", "b", {"title": "Hide SSID"}],
+  ["wifi.ap.channel", "i", {"title": "Channel"}],
+  ["wifi.ap.max_connections", "i", {"title": "Max connections"}],
+  ["wifi.ap.dhcp_start", "s", {"title": "DHCP Start Address"}],
+  ["wifi.ap.dhcp_end", "s", {"title": "DHCP End Address"}],
+  ["wifi.ap.netmask", "s", {"title": "DHCP Network Mask"}],
+  ["wifi.ap.gw", "s", {"title": "Default Gateway"}],
+  ["wifi.ap.ip", "s", {"title": "Access Point IP address"}],
+
+  ["update", "o", {"title": "Firmware updater"}],
+  ["update.manifest_url", "s", {"title": "Default update endpoint"}],
+  ["update.server_timeout", "i", {"title" : "Server Timeout"}],
+
+  ["http", "o", {"title": "HTTP Server"}],
+  ["http.port", "i", {"title": "Listening Port"}],
+  ["http.enable", "b", {"title": "Enable HTTP Server"}],
+  ["http.enable_webdav", "b", {"title": "Enable WebDAV access"}],
+  ["http.upload_acl", "s", {"title": "Upload file ACL"}],
+  ["http.hidden_files", "s", {"title": "Hidden file pattern"}],
+
+  ["tls", "o", {"title": "TLS settings"}],
+  ["tls.enable", "b", {"title" : "Enable TLS"}],
+  ["tls.server_name", "s", {"title" : "TLS server name"}],
+  ["tls.ca_file", "s", {"title" : "TLS CA file"}],
+
+  ["clubby", "o", {"title": "Cloud settings"}],
+  ["clubby.connect_on_boot", "b", {"title": "Connect cloud on startup"}],
+  ["clubby.server_address", "s", {"title": "Cloud server address"}],
+  ["clubby.device_id", "s", {"title": "Device ID"}],
+  ["clubby.device_psk", "s", {"title": "Device password"}],
+  ["clubby.device_auto_registration", "b", {"title": "Auto-register device on Cesanta Cloud"}],
+  ["clubby.backend", "s", {"title" : "Backend name"}],
+  ["clubby.reconnect_timeout_min", "i", {"title": "Minimal reconnect timeout"}],
+  ["clubby.reconnect_timeout_max", "i", {"title": "Maximal reconnect timeout"}],
+  ["clubby.cmd_timeout", "i", {"title": "Default command timeout"}],
+  ["clubby.memory_limit", "i", {"title": "Memory Limit"}],
+  ["clubby.device_registration_url", "s", {"title": "Device registration URL"}],
+
+  ["debug", "o", {"title": "Debug Settings"}],
+  ["debug.level", "i", {
+    "title": "Level",
+    "type": "select",
+    "values": [
+      {"value": -1, "title": "NONE"},
+      {"value": 0, "title": "ERROR"},
+      {"value": 1, "title": "WARN"},
+      {"value": 2, "title": "INFO"},
+      {"value": 3, "title": "DEBUG"},
+      {"value": 4, "title": "VERBOSE_DEBUG"}
+    ]
+  }],
+  ["debug.stdout_uart", "i", {"title": "UART to send standard output to; -1 = /dev/null"}],
+  ["debug.stderr_uart", "i", {"title": "UART to send standard error (debug) output to; -1 = /dev/null"}],
+  ["debug.enable_prompt", "b", {"title": "Enable interactive JavaScript prompt on UART0"}],
+  ["debug.factory_reset_gpio", "i", {"title": "Factory reset GPIO (if low on boot)"}],
+  ["ro_vars", "o", {"title": "Sys.ro_vars", "read_only": true}],
+  ["ro_vars.mac_address", "s", {"title": "MAC address", "read_only": true}],
+  ["ro_vars.arch", "s", {"title": "Platform", "read_only": true}],
+  ["ro_vars.fw_version", "s", {"title": "FW version", "read_only": true}],
+  ["ro_vars.fw_timestamp", "s", {"title": "Build timestamp", "read_only": true}],
+  ["ro_vars.fw_id", "s", {"title": "Build ID", "read_only": true}]
+]
