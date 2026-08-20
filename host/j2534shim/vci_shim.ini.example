@@ -1,0 +1,22 @@
+; vci_shim.ini -- конфигурация host/j2534shim (MITM-прослойка для перехвата
+; сессий дилерского ПО с НАСТОЯЩИМ вендорским J2534-адаптером).
+; См. docs/protocol/capture_workflow.md.
+;
+; Формат секций [log] такой же, как в vci.ini (host/j2534dll) -- шим
+; использует тот же host/common/vci_trace.
+
+[shim]
+; Полный путь к настоящей вендорской J2534 DLL (32-битная сборка почти
+; всегда, если дилерское ПО 32-битное). Можно также задать переменной
+; среды VCI_VENDOR_DLL.
+vendor_dll = C:\Program Files (x86)\VendorXYZ\j2534\VendorXYZ_PassThru.dll
+
+[log]
+enable = 1
+text = 1
+binary = 1
+device = 0
+raw_frames = 0
+level = trace
+dir =
+prefix = shim

@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html>
+
+<head lang="en">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WLAN Settings</title>
+
+    <style>
+        body {
+            width: 100%;
+            color: #777;
+            font-family: "Open Sans", Arial, sans-serif;
+            margin: 0;
+            font-size: 13px;
+            overflow-x: hidden;
+            overflow-y: scroll;
+        }
+
+        * {
+            outline: none;
+        }
+
+        .container {
+            width: 550px;
+            margin-right: auto;
+            margin-left: auto;
+            padding-left: 10px;
+            padding-right: 10px;
+        }
+
+        hr {
+            width: 100%;
+            height: 1px;
+            background: #d9d9d9;
+            border: 0;
+            margin: 10px 0px 10px 0px;
+        }
+
+        .row {
+            position: relative;
+        }
+
+        .panel-heading {
+            position: relative;
+            text-align: left;
+            display: block;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 2.1em;
+            margin: 30px 0px 50px 0px;
+            color: black;
+            text-align: center;
+        }
+
+        h3 {
+            font-weight: 500;
+            font-size: 1.6em;
+            margin: 45px 0px 10px 0px;
+            color: black;
+        }
+
+        .panel {
+            position: relative;
+            width: 100%;
+            border: solid 1px #d9d9d9;
+            display: inline-block;
+            padding: 1em 0;
+        }
+
+        .form-group {
+            width: 100%;
+            padding: 0;
+            margin: 0;
+        }
+
+        .form-control {
+            height: 22px;
+            padding: 5px 10px;
+            font-size: 14px;
+            line-height: 1.42857143;
+            color: black;
+            font-weight: 700;
+            background-image: none;
+            margin: 6px;
+            font-weight: bold;
+            background-color: #ffffff;
+            border: 1px solid #6e6e6e;
+            border-radius: 2px;
+        }
+
+        .form-control-w {
+            width: 298px;
+        }
+
+        .form-control-n {
+            width: 121px;
+        }
+
+        .form-control-n2 {
+            width: 110px;
+        }
+
+        .control-label {
+            color: #272727;
+            font-size: 14px;
+            min-width: 14em;
+            display: inline-block;
+            text-align: right;
+            margin: 0 5px 0 0;
+            padding-left: 2px;
+            vertical-align: middle;
+        }
+
+        .control-label2 {
+            color: #272727;
+            font-size: 14px;
+            min-width: 14em;
+            display: inline-block;
+            text-align: right;
+            margin: 0 5px 0 0;
+            padding-left: 2px;
+            vertical-align: 6px;
+        }
+
+        .label {
+            color: #272727;
+            font-size: 14px;
+            display: inline-block;
+            text-align: right;
+            margin: 0;
+            padding: 0;
+        }
+
+        .switch-input {
+            margin: 8px 5px 8px 5px;
+            width: 20px;
+            color: #333;
+            cursor: pointer;
+        }
+
+
+        .checkbox-primary {
+            margin: 8px 5px 8px 5px;
+            width: 20px;
+            color: #333;
+            cursor: pointer;
+        }
+
+        .form-control.populate {
+            width: 320px;
+            height: 2.4em;
+            color: black;
+            cursor: pointer;
+        }
+
+        .button {
+            color: #ffffff;
+            display: inline-block;
+            margin: 0 0.2em;
+            font-weight: normal;
+            text-align: center;
+            vertical-align: middle;
+            touch-action: manipulation;
+            border: 1px solid transparent;
+            white-space: nowrap;
+            padding: 12px 14px;
+            font-size: 16px;
+            -webkit-user-select: none;
+            min-width: 140px;
+            border-radius: 2px;
+        }
+
+        .btn-red {
+            background-color: #d9534f
+        }
+
+        .btn-red:hover {
+            background-color: #c9302c;
+            cursor: pointer;
+        }
+
+        .btn-green {
+            background-color: #5cb85c;
+        }
+
+        #btn_save,
+        #btn_upload_fw {
+            float: right;
+        }
+
+        .btn-green:hover {
+            background-color: #449d44;
+            cursor: pointer;
+        }
+
+        .panel.disabled input {
+            background: #eee;
+        }
+
+        .header {
+            text-align: center;
+        }
+
+        .headerleft {
+            text-align: left;
+            margin: 0.0em;
+            font-size: 18px;
+            padding: 20px 10px 20px 10px;
+        }
+
+        .qtext {
+            color: grey;
+            font-size: 18px;
+            padding: 5px 10px 5px 10px;
+        }
+
+        .copyright {
+            text-align: right;
+            color: #dddddd;
+            ;
+            font-size: 14px;
+            padding: 5px 5px 5px 5px;
+        }
+
+        #loading {
+            position: fixed;
+            top: 0;
+            left: 45%;
+            padding: 0.2em 1em;
+            z-index: 999;
+            color: white;
+            background: #fbb117;
+            font-weight: bold;
+        }
+
+        .help-block {
+            display: block;
+            margin: 0px 0px 15px 220px;
+            color: #a9a9a9;
+            font-size: 14px;
+            font-weight: 400;
+        }
+
+        .m-l-5 {
+            margin-left: 20px;
+        }
+
+        .m-l-sm {
+            margin-left: 0px;
+        }
+
+        .pull-right {
+            float: right!important;
+        }
+
+        .font-bold {
+            font-weight: 600;
+        }
+
+        .text-muted {
+            color: #888;
+        }
+
+        .btn-link,
+        .btn-link:focus,
+        .btn-link:hover {
+            color: #f60;
+            padding: 2px 6px;
+            font-size: 16px;
+        }
+
+        @media (max-width: 600px) {
+            .control-label2 {
+                /* width: 100%; */
+                text-align: left;
+                min-width: 1em;
+                padding: 10px 0px 0px 15px;
+                /* vertical-align: 0; */
+            }
+            .m-l-sm {
+                margin-left: 15px;
+            }
+            .control-label {
+                width: 96%;
+                text-align: left;
+                padding: 10px 0px 5px 15px;
+            }
+            .panel-heading {
+                width: 94%;
+                text-align: left;
+                padding-left: 1%;
+            }
+            .checkbox-primary {
+                margin-left: 15px;
+            }
+            .form-control-w {
+                width: 83%;
+                margin: 0 15px 0 15px;
+            }
+            .form-control-n {
+                width: 32%;
+                margin: 0 5px 0 15px;
+            }
+            .form-control.populate {
+                width: 90%;
+            }
+            .button {
+                margin-bottom: 3%;
+                width: auto;
+            }
+            .container {
+                width: 95%;
+            }
+            h1 {
+                text-align: left;
+            }
+            .help-block {
+                margin: 5px 0px 15px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script type="text/javascript" src="conflib.js"></script>
+    <script type="text/javascript">
+        var SCHEMA = [];
+        var DEFAULTS = {}; // System defaults config
+        var CURRENT = {}; // Configuration object. Gets set up on window load
+        window.onload = function() {
+            document.getElementById('btn_save').onclick = function() {
+                confSave(SCHEMA, DEFAULTS, CURRENT);
+            }
+            document.getElementById('btn_reset').onclick = confReset;
+            document.getElementById('ssl_toggle').onchange = function() {
+                if (this.checked) {
+                    document.getElementById('tcp.client.tls.cert').value = 'client.pem';
+                    document.getElementById('tcp.client.tls.ca_cert').value = 'ca.pem';
+                    document.getElementById('tcp.client.tls.server_name').value = 'scandoc_server';
+                } else {
+                    document.getElementById('tcp.client.tls.cert').value = '';
+                    document.getElementById('tcp.client.tls.ca_cert').value = '';
+                    document.getElementById('tcp.client.tls.server_name').value = '';
+                }
+            };
+
+            confLoad(function(schema, defaults, current) {
+                SCHEMA = schema;
+                DEFAULTS = defaults;
+                CURRENT = current;
+                document.getElementById('loading').style.display = 'none';
+                console.log('Config:', current);
+                var els = document.getElementsByClassName('form-control');
+                for (var i = 0; i < els.length; i++) {
+                    var id = els[i].id;
+                    var val = confGet(current, id);
+                    if (val === undefined) console.error('Unknown conf key:', id);
+                    setElementValue(els[i], confGet(current, id));
+                }
+                document.getElementById('ssl_toggle').checked =
+                    (confGet(current, 'tcp.client.tls.ca_cert') != '');
+            });
+        }
+    </script>
+    </head>
+
+    <body>
+        <div id="loading">Loading, please wait...</div>
+
+        <!-- Header -->
+
+        <div class="container">
+            <div class="row">
+                <div class="headerleft">
+                    <table width="100%">
+                        <tbody>
+                            <tr>
+                                <td width="30px"><svg version="1.1" x="0px" y="0px" width="30px" viewBox="0 0 50 50" enable-background="new 0 0 50 50" xml:space="preserve">
+<g>
+  <circle fill="#F26822" cx="25" cy="25" r="24.3"/>
+  <g>
+    <path fill="#FFFFFF" d="M25,3.4c-10,0-18.1,8.1-18.1,18.1c0,6.5,3.4,12.1,8.5,15.3l3-4.5c-3.7-2.2-6.1-6.2-6.1-10.8
+      c0-7,5.7-12.7,12.7-12.7c7,0,12.7,5.7,12.7,12.7c0,6.1-4.3,11.2-10,12.4v-7.4h-5.4v7.4v5.5v7.2h5.4v-7.2
+      c8.7-1.3,15.4-8.8,15.4-17.9C43.1,11.5,35,3.4,25,3.4z"/>
+  </g>
+</g>
+</svg></td>
+                                <td>
+                                    <div class="qtext">Quantex</div>
+                                </td>
+                                <td>
+                                    <div class="pull-right">
+                                        <a href="/index_de.html" class="btn-link font-bold m-r-sm">DE</a>
+                                        <a class="btn-link font-bold"><span class="text-muted">EN</span></a>
+                                        <a href="/index_ru.html" class="btn-link font-bold m-r-sm">RU</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="header">
+
+                </div>
+            </div>
+
+            <!-- AP Mode -->
+            <div class="row">
+                <div class="panel-heading">
+                    <h1>Wireless Settings (ScanDoc Compact)</h1>
+                    <h3>Access Point Settings</h3>
+                </div>
+                <div class="panel">
+                    <div class="form-group">
+                        <label class="control-label2" for="wifi.ap.enable">Enable</label>
+                        <input type="checkbox" id="wifi.ap.enable" class="switch-input form-control" />
+                        <label class="control-label2 m-l-5" for="wifi.ap.hidden">Hide SSID</label>
+                        <input type="checkbox" id="wifi.ap.hidden" class="checkbox-primary form-control" />
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label class="control-label">Network Name (SSID)</label>
+                        <input id="wifi.ap.ssid" type="text" class="form-control form-control-w" />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Password</label>
+                        <input id="wifi.ap.pass" type="password" class="form-control form-control-w" />
+                        <span class="help-block">Minimum 8 Characters</spaN>
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Radio Channel</label>
+                        <select class="form-control form-control-w populate" id="wifi.ap.channel">
+          <option value="1">1 (2.412 GHz)</option>
+          <option value="2">2 (2.417 GHz)</option>
+          <option value="3">3 (2.422 GHz)</option>
+          <option value="4">4 (2.427 GHz)</option>
+          <option value="5">5 (2.432 GHz)</option>
+          <option value="6">6 (2.437 GHz)</option>
+          <option value="7">7 (2.442 GHz)</option>
+          <option value="8">8 (2.447 GHz)</option>
+          <option value="9">9 (2.452 GHz)</option>
+          <option value="10">10 (2.457 GHz)</option>
+          <option value="11">11 (2.462 GHz)</option>
+        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Device IP Address</label>
+                        <input id="wifi.ap.ip" type="text" class="form-control form-control-n" />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">DHCP Range</label>
+                        <input id="wifi.ap.dhcp_start" type="text" class="form-control form-control-n" />
+                        <label class="label">to</label>
+                        <input id="wifi.ap.dhcp_end" type="text" class="form-control form-control-n" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Infrastructure Mode -->
+            <div class="row">
+                <div class="panel-heading">
+                    <h3>Connect to Existing WLAN</h3>
+                </div>
+
+                <div class="panel" id="infra_panel">
+                    <div class="form-group">
+                        <label class="control-label2" for="wifi.sta.enable">Enable</label>
+                        <input id="wifi.sta.enable" type="checkbox" class="checkbox-primary form-control" />
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label class="control-label">Network Name (SSID)</label>
+                        <input id="wifi.sta.ssid" type="text" class="form-control form-control-w" />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label">Password</label>
+                        <input id="wifi.sta.pass" type="password" class="form-control form-control-w" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="panel-heading">
+                    <h3>TCP Settings</h3>
+                </div>
+                <div class="panel">
+                    <div class="form-group">
+                        <label class="control-label">Local Listener Port</label>
+                        <input id="tcp.listener.port" type="text" class="form-control form-control-n" />
+                    </div>
+                    <hr>
+                    <div class="form-group">
+                        <label class="control-label">Remote Server Address</label>
+                        <input id="tcp.client.remote_addr" type="text" class="form-control form-control-w" />
+                    </div>
+                    <div class="form-group">
+                        <label class="control-label2">Enable SSL</label>
+                        <input id="ssl_toggle" type="checkbox" class="checkbox-primary form-control" />
+                        <input id="tcp.client.tls.cert" type="hidden" />
+                        <input id="tcp.client.tls.ca_cert" type="hidden" />
+                        <input id="tcp.client.tls.server_name" type="hidden" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="panel-heading">
+                    <h3>Other Settings</h3>
+                </div>
+                <div class="panel">
+                    <div class="form-group">
+                        <label class="control-label">Beeper Timeout, Seconds</label>
+                        <input type="text" id="misc.beeper.timeout_seconds" class="form-control form-control-n" />
+                    </div>
+                </div>
+            </div>
+
+
+            <!-- Buttons -->
+            <div class="row">
+                <div class="panel-heading"></div>
+                <div class="panel" style="border: none;">
+                    <input id="btn_reset" type="button" value="Factory Reset" class="button btn-red" />
+                    <input id="btn_save" type="button" value="Save Settings" class="button btn-green" />
+                </div>
+            </div>
+
+            <!-- Firmware -->
+            <form id="fw_upload_form" method="POST" action="/update" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="panel-heading">
+                        <h3>Firmware Update</h3>
+                    </div>
+                    <div class="panel">
+                        <div class="form-group">
+                            <label class="control-label ">Current</label>
+                            <input type="text" id="ro_vars.fw_id" class="form-control form-control-w" disabled="yes" style="border: none" />
+                        </div>
+                        <div class="form-group">
+                            <label class="control-label ">New</label>
+                            <input type="file" id="fw_select_file" name="file" class="m-l-sm" accept=".zip">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="panel-heading"></div>
+                    <div class="panel" style="border: none;">
+                        <input id="btn_upload_fw" type="submit" value="Upload" class="button btn-red" />
+                    </div>
+                </div>
+            </form>
+
+            <div class="row">
+                <div class="copyright">
+                    &copy; Quantex GmbH 2016-2018
+                </div>
+            </div>
+        </div>
+
+    </body>
+
+</html>

@@ -1,0 +1,25 @@
+; j2534_export.def -- экспорт стандартных __stdcall-имён J2534 без "@N"
+; суффиксов (декорации по умолчанию для __stdcall). Используется только
+; при сборке под Windows (MinGW-w64 / MSVC), см. docs/host/build_and_usage.md.
+LIBRARY j2534dll
+EXPORTS
+    PassThruOpen
+    PassThruClose
+    PassThruConnect
+    PassThruDisconnect
+    PassThruReadMsgs
+    PassThruWriteMsgs
+    PassThruStartPeriodicMsg
+    PassThruStopPeriodicMsg
+    PassThruStartMsgFilter
+    PassThruStopMsgFilter
+    PassThruSetProgrammingVoltage
+    PassThruReadVersion
+    PassThruGetLastError
+    PassThruIoctl
+    PassThruScanForDevices
+    PassThruGetNextDevice
+    PassThruLogicalConnect
+    PassThruLogicalDisconnect
+    PassThruSelect
+    PassThruQueueMsgs

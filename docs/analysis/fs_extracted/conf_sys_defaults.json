@@ -1,0 +1,63 @@
+{
+  "wifi": {
+    "sta": {
+      "enable": false,
+      "ssid": "",
+      "pass": ""
+    },
+    "ap": {
+      "enable": true,
+      "keep_enabled": false,
+      "trigger_on_gpio": -1,
+      "ssid": "SMARTJS_??????",
+      "pass": "***REDACTED***",
+      "hidden": false,
+      "channel": 6,
+      "max_connections": 10,
+      "ip": "192.168.4.1",
+      "netmask": "255.255.255.0",
+      "gw": "192.168.4.1",
+      "dhcp_start": "192.168.4.2",
+      "dhcp_end": "192.168.4.200"
+    }
+  },
+  "http": {
+    "enable": true,
+    "listen_addr": "80",
+    "enable_webdav": true,
+    "upload_acl": "*",
+    "hidden_files": ""
+  },
+  "update": {
+    "manifest_url": "http://127.0.0.1:8081/updates/manifest.json",
+    "server_timeout": 10,
+    "update_to_any_version" : false
+  },
+  "tls": {
+    "enable": false,
+    "server_name": "",
+    "ca_file": ""
+  },
+  "clubby": {
+    "connect_on_boot": true,
+    "server_address": "api.cesanta.com:80",
+    "device_id": "",
+    "device_psk": "",
+    "device_auto_registration": true,
+    "device_registration_url": "http://cloud.cesanta.com/register_device",
+    "backend": "//api.cesanta.com",
+    "reconnect_timeout_min": 10,
+    "reconnect_timeout_max": 60,
+    "cmd_timeout": 300,
+    "memory_limit": 15360,
+    "max_queue_size": 10
+  },
+  "debug": {
+    "level": 2,
+    "stdout_uart": 0,
+    "stderr_uart": 1,
+    "enable_prompt": true,
+    "factory_reset_gpio": -1
+  },
+  "conf_acl": "*"
+}

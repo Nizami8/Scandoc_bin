@@ -1,0 +1,25 @@
+; j2534shim_export.def -- та же таблица экспорта, что у j2534_export.def
+; (host/j2534dll), потому что шим -- это ДРУГАЯ реализация ТОГО ЖЕ API,
+; предназначенная для подстановки вместо настоящей вендорской DLL.
+LIBRARY j2534shim
+EXPORTS
+    PassThruOpen
+    PassThruClose
+    PassThruConnect
+    PassThruDisconnect
+    PassThruReadMsgs
+    PassThruWriteMsgs
+    PassThruStartPeriodicMsg
+    PassThruStopPeriodicMsg
+    PassThruStartMsgFilter
+    PassThruStopMsgFilter
+    PassThruSetProgrammingVoltage
+    PassThruReadVersion
+    PassThruGetLastError
+    PassThruIoctl
+    PassThruScanForDevices
+    PassThruGetNextDevice
+    PassThruLogicalConnect
+    PassThruLogicalDisconnect
+    PassThruSelect
+    PassThruQueueMsgs

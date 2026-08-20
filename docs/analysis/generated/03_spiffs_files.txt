@@ -1,0 +1,16 @@
+ obj_id name                    type      size     hdr@  pages  agree  sha1
+ 0x0001 index.html              FILE     19220 0x00100     77  yes    69ecbeb883ad0b99
+ 0x0002 app.js                  FILE        45 0x05400      1  yes    67d1f2a818b1d407
+ 0x0003 sys_init.js             FILE     undef 0x05600      0  yes    da39a3ee5e6b4b0d
+        ! size field is 0xFFFFFFFF (SPIFFS_UNDEFINED_LEN) at 0x05608; length taken from the data pages
+ 0x0004 demo.js                 FILE       800 0x05700      4  yes    dc86facfc0e22c78
+ 0x0005 conf_app_defaults.json  FILE      1004 0x05C00      4  yes    0e40bcdf17fb611b
+ 0x0006 conf_app_schema.json    FILE      2475 0x06200     10  yes    5cc4e7796c537aee
+ 0x0007 I2C.js                  FILE      2306 0x06D00     10  yes    104fa8cbb565c6f2
+ 0x0008 index_ru.html           FILE     19731 0x07900     79  yes    f137f12e12d68630
+ 0x0009 conf_sys_schema.json    FILE      3850 0x0CE00     16  yes    054ac24ac8f8d6c3
+ 0x000A conf_sys_defaults.json  FILE      1423 0x0E100      6  yes    d9c35317fa0bfc31
+ 0x000B conflib.js              FILE      5778 0x0E800     24  yes    70bcf95c9093aa07
+ 0x000C index_de.html           FILE     19302 0x10300     77  yes    f8cba45d16fe7d55
+
+12 file(s), 75934 bytes recovered in total

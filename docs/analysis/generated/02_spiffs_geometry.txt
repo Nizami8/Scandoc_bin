@@ -1,0 +1,16 @@
+image_size                               131072
+page_size                                256
+block_size                               4096
+pages_per_block                          16
+blocks                                   32
+lookup_pages_per_block                   1
+lut_entries_per_block                    15
+payload_bytes_per_page                   251
+ix_header_table_entries                  105
+ix_page_table_entries                    124
+magic_word_at_block+0xFC                 ['0x0429']
+magic_expected_page256                   0x0429
+magic_uniform_across_blocks              True
+word_at_block+0xFE                       ['0x0000']
+used_blocks                              22
+objects                                  12

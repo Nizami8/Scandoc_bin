@@ -1,0 +1,25 @@
+file        : ../../../0x00000.bin (2736 bytes)
+flash base  : 0x00000
+
+image @ file 0x000000 (flash 0x000000) magic=0xE9 v1
+  seg_count field : 2   flash_mode=0xFF (0xFF)  size/freq=0xF0 (0xF @ 40 MHz)
+  entry point     : 0x40100740
+  seg0: load=0x40100000 len=1880     file@0x000010 flash@0x000010 [iram1.text]
+  seg1: load=0x3FFE8000 len=824      file@0x000770 flash@0x000770 [dram0.data]
+  checksum        : file@0x000AAF stored=0x18 computed=0x18 OK
+
+file        : ../../../0x11000.bin (600832 bytes)
+flash base  : 0x11000
+
+image @ file 0x000000 (flash 0x011000) magic=0xEA v2
+  seg_count field : 4   flash_mode=0xFF (0xFF)  size/freq=0xF0 (0xF @ 40 MHz)
+  entry point     : 0x40100004
+  seg0: load=0x00000000 len=565248   file@0x000010 flash@0x011010 [flash (irom0.text)] mmap~0x40211010
+
+image @ file 0x08A010 (flash 0x09B010) magic=0xE9 v1
+  seg_count field : 3   flash_mode=0xFF (0xFF)  size/freq=0xF0 (0xF @ 40 MHz)
+  entry point     : 0x40100004
+  seg0: load=0x40100000 len=29436    file@0x08A020 flash@0x09B020 [iram1.text]
+  seg1: load=0x3FFE8000 len=2568     file@0x091324 flash@0x0A2324 [dram0.data]
+  seg2: load=0x3FFE8A10 len=3520     file@0x091D34 flash@0x0A2D34 [dram0.data]
+  checksum        : file@0x092AFF stored=0x1D computed=0x1D OK

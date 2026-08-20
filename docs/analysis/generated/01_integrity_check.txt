@@ -1,0 +1,31 @@
+manifest: name=tcpuart platform=esp8266
+          build_id=20180109-100352/master@cc06a123
+          build_timestamp=2018-01-09T10:03:52.584923
+          version=20180109100352
+
+flash parts
+part              addr      size  src           status
+boot          0x000000      2736  0x00000.bin   OK
+boot_cfg      0x001000      4096  0x01000.bin   OK
+rf_cal_data   0x010000      4096  -             synthetic fill 0xFF
+fw            0x011000    600832  0x11000.bin   OK
+fs            0x0E0000    131072  0xe0000.bin   OK
+
+hex dump listings
+  0x00000                          2736 B  OK
+  Новая папка/0x00000.txt          2736 B  OK
+  0x00000 == Новая папка/0x00000.txt             byte-identical listings (sha1=6d10496d55f700ce7af5d5e067c99f136ff1aeec)
+  0x01000                          4096 B  OK
+  Новая папка/0x01000.txt          4096 B  OK
+  0x01000 == Новая папка/0x01000.txt             byte-identical listings (sha1=833eebdac843dde66135e5d4c16a84eef4051fc7)
+  0x11000                        600832 B  OK
+  Новая папка/0x11000.txt        600832 B  OK
+  0x11000 == Новая папка/0x11000.txt             byte-identical listings (sha1=d9326a769e424da6ec0e99e26c6da3914851621e)
+  0xe0000                        131072 B  OK
+  Новая папка/0xe0000.txt        131072 B  OK
+  0xe0000 == Новая папка/0xe0000.txt             byte-identical listings (sha1=aadbbfb08829399b843f457feef9b24f3b7dd4a1)
+  manifest                          841 B  OK
+  Новая папка/manifest.txt          841 B  OK
+  manifest == Новая папка/manifest.txt             byte-identical listings (sha1=045b324db793344cd5d2b2565612f378be8e6393)
+
+RESULT: all checks passed
