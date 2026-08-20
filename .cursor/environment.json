@@ -1,0 +1,4 @@
+{
+  "name": "Scandoc_bin (ESP8266 tcpuart firmware)",
+  "install": "python3 -m pip install --user --upgrade esptool"
+}
