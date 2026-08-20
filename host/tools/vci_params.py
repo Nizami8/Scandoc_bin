@@ -339,17 +339,23 @@ def analyze(host_log: LogFile, dev_log: Optional[LogFile] = None) -> Dict[str, A
 def _cli_main(argv: Optional[List[str]] = None) -> int:
     import argparse
     import json
+    from pathlib import Path
     from vci_log import load_log
 
     ap = argparse.ArgumentParser(description="Извлечение параметров из лога VCI")
     ap.add_argument("logfile")
     ap.add_argument("--device-log", default=None)
+    ap.add_argument("-o", "--output", default=None, help="записать JSON в файл")
     args = ap.parse_args(argv)
 
     host_log = load_log(args.logfile)
     dev_log = load_log(args.device_log) if args.device_log else None
     report = analyze(host_log, dev_log)
-    print(json.dumps(report, indent=2, ensure_ascii=False, default=str))
+    text = json.dumps(report, indent=2, ensure_ascii=False, default=str)
+    if args.output:
+        Path(args.output).write_text(text, encoding="utf-8")
+    else:
+        print(text)
     return 0
 
 

@@ -105,7 +105,8 @@ def frame_build(flags: int, seq: int, msg_type: int, payload: bytes) -> bytes:
     """Собирает один физический кадр VCI-Link (без учёта фрагментации)."""
     if len(payload) > MAX_PAYLOAD:
         raise ValueError("payload превышает MAX_PAYLOAD (%d > %d)" % (len(payload), MAX_PAYLOAD))
-    head = struct.pack("<BBHBH", SYNC0, SYNC1, flags & 0xFF, seq & 0xFFFF, msg_type & 0xFF, len(payload))
+    head = struct.pack("<BBBHBH", SYNC0, SYNC1, flags & 0xFF, seq & 0xFFFF,
+                       msg_type & 0xFF, len(payload))
     # CRC считается по flags..payload, т.е. без sync (первые 2 байта head).
     crc_region = head[2:] + payload
     crc = crc16_ccitt_false(crc_region)

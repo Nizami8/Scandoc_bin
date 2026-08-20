@@ -1,0 +1,18 @@
+Windows Registry Editor Version 5.00
+
+; Пример регистрации host/j2534dll в PassThruSupport.04.04
+; Сгенерируйте актуальный файл:
+;   python3 host/tools/vci_register.py --vendor "VCI Project" ^
+;     --device-name "VCI STM32F105" --dll C:\VCI\j2534dll.dll -o vci_j2534.reg
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\PassThruSupport.04.04\VCI_Project]
+
+[HKEY_LOCAL_MACHINE\SOFTWARE\PassThruSupport.04.04\VCI_Project\VCI_STM32F105]
+"Name"="VCI STM32F105"
+"FunctionLibrary"="C:\\VCI\\j2534dll.dll"
+"Vendor"="VCI Project"
+"Version"="1.0.0"
+"ProtocolsSupported"=dword:0000007F
+"ConnectMediaSupported"=dword:00000003
+"ConnectSpeedSupported"=dword:0000000F
+"DeviceStatus"=dword:00000001
