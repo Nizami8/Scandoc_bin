@@ -47,7 +47,6 @@ SECTIONS
         KEEP(*(.init))
         KEEP(*(.fini))
         . = ALIGN(4);
-        _etext = .;
     } > FLASH
 
     .rodata :
@@ -93,10 +92,10 @@ SECTIONS
         PROVIDE_HIDDEN(__fini_array_end = .);
     } > FLASH
 
-    /* Начало региона данных во Flash (образец для копирования в RAM). */
-    _sidata = LOADADDR(.data);
+    . = ALIGN(4);
+    _etext = .;
 
-    .data : AT (_etext + SIZEOF(.ARM.extab) + SIZEOF(.ARM) + SIZEOF(.preinit_array) + SIZEOF(.init_array) + SIZEOF(.fini_array))
+    .data :
     {
         . = ALIGN(4);
         _sdata = .;
@@ -104,7 +103,9 @@ SECTIONS
         *(.data*)
         . = ALIGN(4);
         _edata = .;
-    } > RAM
+    } > RAM AT> FLASH
+
+    _sidata = LOADADDR(.data);
 
     .bss :
     {
@@ -117,8 +118,6 @@ SECTIONS
         _ebss = .;
     } > RAM
 
-    /* Область краш-дампа: НЕ входит ни в .data (не грузится из Flash), ни
-     * в .bss (не зануляется в Reset_Handler) — см. NOTYPE/NOLOAD ниже. */
     .noinit (NOLOAD) :
     {
         . = ALIGN(4);

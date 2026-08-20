@@ -28,7 +28,9 @@ typedef uint64_t vci_time_us_t;
 
 /* Количество физических каналов, поддерживаемых железом.
  * CAN1, CAN2, K-line(USART), L-line/второй K-line, J1850. */
+#ifndef VCI_MAX_CHANNELS
 #define VCI_MAX_CHANNELS 5u
+#endif
 
 /* Лимиты, требуемые ТЗ (J2534 требует минимум 10). */
 #define VCI_MAX_FILTERS_PER_CHANNEL 16u
