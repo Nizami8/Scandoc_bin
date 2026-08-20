@@ -1,0 +1,41 @@
+# Артефакты сборки
+build/
+build-*/
+cmake-build-*/
+*.o
+*.obj
+*.d
+*.a
+*.so
+*.dll
+*.dylib
+*.elf
+*.hex
+*.map
+*.lst
+*.su
+CMakeCache.txt
+CMakeFiles/
+Testing/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Логи и захваты сессий
+*.vcilog
+*.trace
+logs/
+captures/
+
+# Локальная конфигурация
+vci.ini
+.env
+
+# Редакторы / ОС
+.vscode/
+.idea/
+.DS_Store
